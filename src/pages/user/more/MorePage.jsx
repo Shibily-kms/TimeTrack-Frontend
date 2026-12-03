@@ -14,7 +14,11 @@ import { RiSettingsLine } from 'react-icons/ri';
 import { TbFileUpload, TbHelpSquareRounded, TbUserSearch } from 'react-icons/tb';
 import { YYYYMMDDFormat } from '../../../assets/javascript/date-helper';
 import { PiSpinnerBold } from 'react-icons/pi';
-import Cookies from 'js-cookie';
+import {
+    hasActiveMemoryToken,
+    logoutFromCentralAuth,
+    startPkceSsoRedirect
+} from '../../../assets/javascript/auth-helper';
 
 const MorePage = ({ setPageHead }) => {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -23,19 +27,17 @@ const MorePage = ({ setPageHead }) => {
     const [loading, setLoading] = useState('')
     const dispatch = useDispatch()
     const navigate = useNavigate()
-    const [rfsTkn, setRfsTkn] = useState(Cookies.get('_rfs_tkn'));
-    const [dvcId, setDvcId] = useState(Cookies.get('DVC_ID'));
 
     const helpFormNavigate = () => {
         window.open(`https://docs.google.com/forms/d/e/1FAIpQLSfHzaBzc0SLS9BFJ_yGgtQsX290fiZrjymAK0tAIMDFmnSazw/viewform?usp=pp_url&entry.2086004218=${user?.dvc_id}&entry.1229166839=${user?.acc_id}&entry.319667061=${user?.first_name} ${user?.last_name}&entry.1265184055=Time+Track+(Attendance+Software)`, '_blank')
     }
 
     useEffect(() => {
-        if (!rfsTkn || !dvcId) {
+        if (!hasActiveMemoryToken()) {
             navigate('/auth/sign-in')
         }
         // eslint-disable-next-line
-    }, [rfsTkn, dvcId])
+    }, [])
 
     useEffect(() => {
         if (!searchParams.get('page')) {
@@ -46,30 +48,16 @@ const MorePage = ({ setPageHead }) => {
         // eslint-disable-next-line
     }, [])
 
-    const cookieOptions = {
-        secure: true,
-        sameSite: 'None',
-        path: '/',
-        domain: '.alliancewatersolutions.com',
-        expires: new Date(new Date().setMonth(new Date().getMonth() + 6))
-    };
-
-    const handleLogOut = () => {
+    const handleLogOut = async () => {
         const ask = window.confirm('Are you ready for logOut ?')
         if (ask) {
             setLoading('out')
 
+            await logoutFromCentralAuth()
             dispatch(clearWorkData())
             dispatch(doLogOut())
 
-            // clear cookie
-            Cookies.remove('_acc_tkn', cookieOptions);
-            Cookies.remove('_rfs_tkn', cookieOptions);
-            Cookies.set('logged_in', 'no', cookieOptions);
-
-
-            setRfsTkn(null);
-            setDvcId(null);
+            startPkceSsoRedirect({ returnTo: '/?page=home' })
         }
     }
 

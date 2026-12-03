@@ -14,22 +14,21 @@ export const userAuthSlice = createSlice({
         },
         doLogin: (state, action) => {
             state.auth = {
-                DVC_ID: action.payload.DVC_ID,
-                ACC_ID: action.payload.ACC_ID,
-                _rfs_tkn: action.payload._rfs_tkn,
+                DVC_ID: action.payload.DVC_ID || null,
+                ACC_ID: action.payload.ACC_ID || null,
+                WORKER_UUID: action.payload.WORKER_UUID || null,
             }
         },
         doLogOut: (state) => {
             state.user = null
             state.auth = {
-                ...state.auth,
+                DVC_ID: null,
                 ACC_ID: null,
-                _rfs_tkn: null,
+                WORKER_UUID: null,
             }
         }
     }
 })
-
 
 export const { doLogOut, setUser, doLogin } = userAuthSlice.actions;
 export default userAuthSlice.reducer

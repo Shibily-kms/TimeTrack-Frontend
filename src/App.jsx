@@ -1,80 +1,83 @@
 import React, { useEffect, Suspense, lazy } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux'
 import { connection } from './redux/features/user/systemSlice'
-import PageLoading from './components/common/spinners/PageLoading';
-import Master from './Master';
-import Cookies from 'js-cookie';
+import PageLoading from './components/common/spinners/PageLoading'
+import Master from './Master'
+import Cookies from 'js-cookie'
+import { startPkceSsoRedirect } from './assets/javascript/auth-helper'
 
+const AuthCallback = lazy(() => import('./pages/user/login/AuthCallback'))
 
-const UserLogin = lazy(() => import('./pages/user/login/Login'))
-const ForgotPassword = lazy(() => import('./pages/user/login/ForgotPassword'))
-const ResetPassword = lazy(() => import('./pages/user/login/ResetPassword'))
+function SsoRedirectEntry({ targetScreen = '/sso/authorize' }) {
+  useEffect(() => {
+    startPkceSsoRedirect({ targetScreen })
+  }, [targetScreen])
 
+  return <PageLoading />
+}
 
 function App() {
   const dispatch = useDispatch()
-  const { theme } = useSelector((state) => state.systemInfo);
+  const { theme } = useSelector((state) => state.systemInfo)
 
   // Theme and Network
   useEffect(() => {
     dispatch(connection(navigator.onLine))
-    const root = document.documentElement;
+    const root = document.documentElement
 
     const handleOnline = () => {
       dispatch(connection(true))
-    };
+    }
 
     const handleOffline = () => {
       dispatch(connection(false))
-    };
+    }
 
-    window.addEventListener('online', handleOnline);
-    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
 
     const cookieOptions = {
-      secure: true,
-      sameSite: 'None',
-      domain: '.alliancewatersolutions.com',
+      secure: window.location.protocol === 'https:',
+      sameSite: 'Lax',
       path: '/',
       expires: new Date(new Date().setMonth(new Date().getMonth() + 6))
-    };
+    }
 
-    // Initial Theme Setup
     if (theme === 'os-default') {
-      root.className = 'os-default';
+      root.className = 'os-default'
       Cookies.set('color_mode', 'os-default', cookieOptions)
     } else if (theme === 'dark') {
-      root.className = 'dark';
+      root.className = 'dark'
       Cookies.set('color_mode', 'dark', cookieOptions)
     } else {
-      root.className = 'light';
+      root.className = 'light'
       Cookies.set('color_mode', 'light', cookieOptions)
     }
 
     return () => {
-      window.removeEventListener('online', handleOnline);
-      window.removeEventListener('offline', handleOffline);
-    };
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
     // eslint-disable-next-line
-  }, []);
-
+  }, [])
 
   return (
     <div className="App">
       <Suspense fallback={<PageLoading />}>
         <Routes>
-          {/* WithOut Header, Footer and Auth */}
-          <Route path='/auth/sign-in' element={<UserLogin />} />
-          <Route path='/auth/forgot-password' element={<ForgotPassword />} />
-          <Route path='/auth/setup-new-password' element={<ResetPassword />} />
+          {/* Central Auth PKCE SSO Callback & Entry Redirects */}
+          <Route path='/auth/callback' element={<AuthCallback />} />
+          <Route path='/auth/sign-in' element={<SsoRedirectEntry targetScreen='/sso/authorize' />} />
+          <Route path='/auth/forgot-password' element={<SsoRedirectEntry targetScreen='/forgot-password' />} />
+          <Route path='/auth/setup-new-password' element={<SsoRedirectEntry targetScreen='/forgot-password' />} />
 
-          {/* Routes */}
+          {/* Application Routes */}
           <Route element={<Master />} path='/*' />
         </Routes>
       </Suspense>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App

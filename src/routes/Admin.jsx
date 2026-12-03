@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import NotFound from '../pages/admin/not-found/NotFound '
 import PageLoading from '../components/common/spinners/PageLoading'
 import AdminPage from '../components/common/page/AdminPage'
-import Cookies from 'js-cookie';
+import { hasActiveMemoryToken } from '../assets/javascript/auth-helper'
 import { useSelector } from 'react-redux'
 
 
@@ -23,16 +23,10 @@ const SingleOriginList = lazy(() => import('../pages/admin/software-origins/Sing
 
 function Admin() {
 
-  let isAuthenticated = false
+  const isAuthenticated = hasActiveMemoryToken()
   const { user } = useSelector((state) => state.userAuth)
   const navigate = useNavigate()
   const [pageHead, setPageHead] = useState({ title: null, desc: null, right: null })
-  const DVC_ID = Cookies.get('DVC_ID');
-  const rfs_tkn = Cookies.get('_rfs_tkn');
-
-  if ((DVC_ID && DVC_ID.length === 32) && rfs_tkn) {
-    isAuthenticated = true
-  }
 
   useEffect(() => {
     // Change Title

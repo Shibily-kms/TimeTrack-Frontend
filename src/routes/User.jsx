@@ -1,7 +1,7 @@
 import React, { useEffect, Suspense, lazy, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import Cookies from 'js-cookie';
+import { hasActiveMemoryToken } from '../assets/javascript/auth-helper'
 import { getPunchDetails } from '../redux/features/user/workdataSlice'
 import PageLoading from '../components/common/spinners/PageLoading'
 import SinglePage from '../components/common/page/SinglePage'
@@ -28,17 +28,11 @@ const ViewCustomerProduct = lazy(() => import('../pages/user/search-customer/Vie
 
 function User({ }) {
 
-  let isAuthenticated = false
+  const isAuthenticated = hasActiveMemoryToken()
   const dispatch = useDispatch()
   const { internet } = useSelector((state) => state.systemInfo)
   const { user } = useSelector((state) => state.userAuth)
   const [pageHead, setPageHead] = useState({ title: null, desc: null })
-  const DVC_ID = Cookies.get('DVC_ID');
-  const rfs_tkn = Cookies.get('_rfs_tkn');
-
-  if ((DVC_ID && DVC_ID.length === 32) && rfs_tkn) {
-    isAuthenticated = true
-  }
 
 
   useEffect(() => {

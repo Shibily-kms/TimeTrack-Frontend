@@ -1,58 +1,99 @@
-import React, { useEffect } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import React, { useEffect, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import Admin from './routes/Admin'
 import User from './routes/User'
 import QrCodeView from './pages/admin/qr-code-view/QrCodeView'
 import Scanner from './pages/user/scanner/Scanner'
-import Cookies from 'js-cookie';
+import PageLoading from './components/common/spinners/PageLoading'
 import { ttSv2Axios } from './config/axios'
-import { setUser } from './redux/features/user/authSlice'
-import { useDispatch, useSelector } from 'react-redux'
+import { doLogin, doLogOut, setUser } from './redux/features/user/authSlice'
+import { useDispatch } from 'react-redux'
 import RotateToken from './components/common/rotateToken/RotateToken'
+import {
+    clearLegacyCookies,
+    getCurrentSessionId,
+    hasActiveMemoryToken,
+    silentRefreshAccessToken,
+    startPkceSsoRedirect
+} from './assets/javascript/auth-helper'
 
 const Master = () => {
     const dispatch = useDispatch()
-    const { user } = useSelector((state) => state.userAuth)
-    const logged_in = Cookies.get('logged_in');
-    const DVC_ID = Cookies.get('DVC_ID');
-    const acc_tkn = Cookies.get('_acc_tkn');
+    const location = useLocation()
+    const [bootstrapping, setBootstrapping] = useState(!hasActiveMemoryToken())
 
-    const cookieOptions = {
-        secure: true,
-        sameSite: 'None',
-        domain: '.alliancewatersolutions.com',
-        path: '/',
-        expires: new Date(new Date().setMonth(new Date().getMonth() + 6))
-    };
-
+    // Public QR display route does not require worker sign-in
+    const isPublicQrRoute = location.pathname === '/qr-code'
 
     useEffect(() => {
+        clearLegacyCookies()
 
-        // Check Authentication
-        if ((DVC_ID && DVC_ID.length === 32) && acc_tkn) {
-            ttSv2Axios.get('/worker/initial-info').then((response) => {
-                dispatch(setUser({ ...(user || {}), ...response.data }))
-            }).catch(() => {
-                Cookies.set('logged_in', 'no', cookieOptions);
-            })
-
-            if (!logged_in || logged_in === 'no') {
-                Cookies.set('logged_in', 'yes', cookieOptions);
-            }
+        if (isPublicQrRoute) {
+            setBootstrapping(false)
+            return
         }
 
-        // eslint-disable-next-line
-    }, [DVC_ID, acc_tkn])
+        let mounted = true
 
+        ;(async () => {
+            try {
+                if (!hasActiveMemoryToken()) {
+                    const refreshed = await silentRefreshAccessToken()
+                    if (!refreshed?.access_token) {
+                        dispatch(doLogOut())
+                        const returnTo = `${window.location.pathname}${window.location.search}`
+                        await startPkceSsoRedirect({ returnTo })
+                        return
+                    }
+                }
+
+                const response = await ttSv2Axios.get('/worker/initial-info')
+                const profile = response?.data || {}
+                const sessionId = getCurrentSessionId()
+
+                dispatch(
+                    doLogin({
+                        DVC_ID: sessionId,
+                        ACC_ID: profile.acc_id || null,
+                        WORKER_UUID: profile.worker_uuid || null
+                    })
+                )
+                dispatch(
+                    setUser({
+                        ...profile,
+                        session_id: sessionId,
+                        dvc_id: sessionId || profile.dvc_id || null
+                    })
+                )
+            } catch {
+                dispatch(doLogOut())
+                const returnTo = `${window.location.pathname}${window.location.search}`
+                await startPkceSsoRedirect({ returnTo })
+                return
+            } finally {
+                if (mounted) {
+                    setBootstrapping(false)
+                }
+            }
+        })()
+
+        return () => {
+            mounted = false
+        }
+        // eslint-disable-next-line
+    }, [])
+
+    if (bootstrapping) {
+        return <PageLoading />
+    }
 
     return (
         <>
-            <RotateToken />
+            {!isPublicQrRoute && <RotateToken />}
             <Routes>
                 {/* Without Header and Footer */}
                 <Route path='/qr-code' element={<QrCodeView />} />
                 <Route path='/scanner' element={<Scanner />} />
-
 
                 {/* Main Root */}
                 <Route element={<Admin />} path='/admin/*' />
