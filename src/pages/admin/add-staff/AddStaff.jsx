@@ -39,11 +39,14 @@ const AddStaff = ({ setPageHead }) => {
     }
 
     const handleMobileNumber = (mobData) => {
+        const cleanCc = mobData?.country_code
+            ? String(mobData.country_code).replace(/^\++/, '')
+            : '91'
         setForm({
             ...form,
             [mobData.name]: mobData?.number
                 ? {
-                    country_code: mobData?.country_code || null,
+                    country_code: cleanCc,
                     number: mobData?.number || null
                 }
                 : undefined
@@ -88,7 +91,7 @@ const AddStaff = ({ setPageHead }) => {
             <AlertBox messages={[
                 <><span><PiDotFill /> <b>Primary Phone Number:</b> Ensure a valid primary phone number is entered, as this number will be used to send OTPs for account verification.</span><br></br></>,
                 <><span><PiDotFill /> <b>Official Phone Number:</b> This number will be used to display on customer side and send official information via SMS or Whatsapp.</span><br></br></>,
-                <><span><PiDotFill /> <b>Password :</b> For the initial login, staff members can either use their date of birth in the format YYYYMMDD (e.g., 19990513) or set up a new password using the "Forgot Password" option.</span><br></br></>,
+                <><span><PiDotFill /> <b>Account Activation :</b> Once created, the worker activates their account via One-Time OTP verification on the Central Sign-In / Activation page and creates their own strong password.</span><br></br></>,
             ]} />
             <div className="boarder">
                 <form action="" onSubmit={handleSubmit}>

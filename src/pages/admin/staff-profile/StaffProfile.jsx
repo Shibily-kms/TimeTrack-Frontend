@@ -19,6 +19,7 @@ import { findAgeFromDate } from '../../../assets/javascript/find-helpers'
 import { BiSolidErrorCircle } from 'react-icons/bi'
 import { RiShieldStarLine, RiVerifiedBadgeFill } from 'react-icons/ri'
 import EditStaff from '../../../components/admin/edit-staff/EditStaff'
+import UpdatePrimaryMobile from '../../../components/admin/edit-staff/UpdatePrimaryMobile'
 import { GrEdit } from 'react-icons/gr'
 import { FiSettings } from "react-icons/fi";
 import { GoTrash } from 'react-icons/go'
@@ -127,11 +128,33 @@ const StaffProfile = ({ setPageHead }) => {
             : <>
               <div className="list-item-div">
                 <span><p>Primary number</p></span>
-                <span>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <p>: {data?.primary_number?.country_code} {data?.primary_number?.number}
                     {data?.primary_number?.verified
                       ? <small className='verify ok'><RiVerifiedBadgeFill /> Verified</small>
                       : <small className='verify not-ok'><BiSolidErrorCircle /> Unverified</small>}  </p>
+                  {!data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write') && (
+                    <SingleButton
+                      name={'Change'}
+                      stIcon={<GrEdit />}
+                      classNames={'sm btn-tertiary'}
+                      style={{ fontSize: '11px', padding: '3px 8px' }}
+                      onClick={() =>
+                        setModal({
+                          status: true,
+                          title: 'Update Primary Login Mobile',
+                          content: (
+                            <UpdatePrimaryMobile
+                              staffId={data?._id}
+                              currentPrimary={data?.primary_number}
+                              setData={setData}
+                              setModal={setModal}
+                            />
+                          )
+                        })
+                      }
+                    />
+                  )}
                 </span>
               </div>
               {data?.secondary_number?.number && <div className="list-item-div">

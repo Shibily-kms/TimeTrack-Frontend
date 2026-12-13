@@ -10,10 +10,11 @@ export const CENTRAL_AUTH_CLIENT_URL = (
 ).replace(/\/$/, '');
 
 export const CENTRAL_AUTH_API_URL = (
-    process.env.REACT_APP_CENTRAL_AUTH_API_URL || 'http://localhost:8010'
+    process.env.REACT_APP_CENTRAL_AUTH_API_URL || 'http://localhost:8080'
 ).replace(/\/$/, '');
 
 export const SSO_CLIENT_ID = process.env.REACT_APP_SSO_CLIENT_ID || 'timetrack-web';
+export const SSO_AUDIENCE = process.env.REACT_APP_SSO_AUDIENCE || 'alliance-apis';
 
 export const getSsoCallbackUrl = () => {
     return process.env.REACT_APP_SSO_CALLBACK_URL || `${window.location.origin}/auth/callback`;
@@ -93,8 +94,8 @@ export const buildCentralDevicePayload = async () => {
     };
 };
 
-export const ensureCentralCsrfToken = async () => {
-    if (inMemoryCsrfToken) return inMemoryCsrfToken;
+export const ensureCentralCsrfToken = async (forceRefresh = false) => {
+    if (inMemoryCsrfToken && !forceRefresh) return inMemoryCsrfToken;
     const { data } = await axios.get(`${CENTRAL_AUTH_API_URL}/v1/auth/csrf`, {
         withCredentials: true
     });
@@ -109,11 +110,10 @@ export const silentRefreshAccessToken = async () => {
     if (inFlightRefresh) return inFlightRefresh;
 
     inFlightRefresh = (async () => {
-        try {
-            const csrf = await ensureCentralCsrfToken();
-            const { data } = await axios.post(
+        const callRefresh = (csrf) =>
+            axios.post(
                 `${CENTRAL_AUTH_API_URL}/v1/auth/refresh`,
-                { audience: 'timetrack' },
+                { audience: SSO_AUDIENCE },
                 {
                     withCredentials: true,
                     headers: {
@@ -124,6 +124,21 @@ export const silentRefreshAccessToken = async () => {
                     }
                 }
             );
+
+        try {
+            let csrf = await ensureCentralCsrfToken(false);
+            let res;
+            try {
+                res = await callRefresh(csrf);
+            } catch (err) {
+                if (err?.response?.status === 403) {
+                    csrf = await ensureCentralCsrfToken(true);
+                    res = await callRefresh(csrf);
+                } else {
+                    throw err;
+                }
+            }
+            const { data } = res;
 
             const payload = data?.data;
             if (payload?.access_token) {
@@ -222,25 +237,48 @@ export const exchangePkceCallbackCode = async ({ code, state }) => {
 
     const device = await buildCentralDevicePayload();
 
-    const { data } = await axios.post(
-        `${CENTRAL_AUTH_API_URL}/v1/auth/sso/token`,
-        {
-            grant_type: 'authorization_code',
-            code,
-            code_verifier: tx.codeVerifier,
-            client_id: SSO_CLIENT_ID,
-            redirect_uri: tx.redirectUri || getSsoCallbackUrl(),
-            device
-        },
-        {
-            withCredentials: true,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Client-Platform': 'WEB',
-                'X-Auth-Token-Delivery': 'cookie'
-            }
+    const basePayload = {
+        grant_type: 'authorization_code',
+        code,
+        code_verifier: tx.codeVerifier,
+        client_id: SSO_CLIENT_ID,
+        redirect_uri: tx.redirectUri || getSsoCallbackUrl(),
+        device
+    };
+
+    const reqConfig = {
+        withCredentials: true,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Client-Platform': 'WEB',
+            'X-Auth-Token-Delivery': 'cookie'
         }
-    );
+    };
+
+    let data;
+    let usedFallbackExchange = false;
+    try {
+        const res = await axios.post(
+            `${CENTRAL_AUTH_API_URL}/v1/auth/sso/token`,
+            { ...basePayload, audience: SSO_AUDIENCE },
+            reqConfig
+        );
+        data = res.data;
+    } catch (err) {
+        // Backwards-compatible fallback if Central Auth API has not restarted yet with `audience` in ssoTokenExchangeSchema
+        const errMsg = JSON.stringify(err?.response?.data || '');
+        if (err?.response?.status === 400 && errMsg.includes('audience')) {
+            const retryRes = await axios.post(
+                `${CENTRAL_AUTH_API_URL}/v1/auth/sso/token`,
+                basePayload,
+                reqConfig
+            );
+            data = retryRes.data;
+            usedFallbackExchange = true;
+        } else {
+            throw err;
+        }
+    }
 
     const result = data?.data;
     if (!result?.access_token) {
@@ -252,6 +290,10 @@ export const exchangePkceCallbackCode = async ({ code, state }) => {
         csrfToken: result.csrf_token,
         sessionId: result.session?.session_id
     });
+
+    if (usedFallbackExchange && SSO_AUDIENCE && SSO_AUDIENCE !== 'timetrack') {
+        await silentRefreshAccessToken();
+    }
 
     return {
         authData: result,

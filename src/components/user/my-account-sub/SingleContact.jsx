@@ -29,11 +29,14 @@ const SingleContact = ({ type, label, contact, setModal, setUserData }) => {
     }
 
     const handleMobileNumber = (mobData) => {
+        const cleanCc = mobData?.country_code
+            ? String(mobData.country_code).replace(/^\++/, '')
+            : '91'
         setForm({
             ...form,
             contact: mobData?.number
                 ? {
-                    country_code: mobData?.country_code || null,
+                    country_code: cleanCc,
                     number: mobData?.number || null
                 }
                 : undefined

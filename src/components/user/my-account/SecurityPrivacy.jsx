@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './style.scss'
-import { ttSv2Axios } from '../../../config/axios';
+import { centralAuthAxios, ttSv2Axios } from '../../../config/axios';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from '../../../redux/features/user/systemSlice';
 import SpinWithMessage from '../../common/spinners/SpinWithMessage';
@@ -24,8 +24,21 @@ const SecurityPrivacy = () => {
 
     useEffect(() => {
         setLoading('fetch')
-        ttSv2Axios.get(`/worker/account/${user?.acc_id}`).then((response) => {
-            setUserData(response.data)
+        Promise.all([
+            ttSv2Axios.get(`/worker/account/${user?.acc_id}`),
+            centralAuthAxios.get('/me').catch(() => null)
+        ]).then(([accRes, meRes]) => {
+            const accData = accRes?.data || {}
+            const meData = meRes?.data || {}
+            setUserData({
+                ...accData,
+                last_tp_changed:
+                    meData?.password_changed_at ||
+                    accData?.last_tp_changed ||
+                    meData?.activated_at ||
+                    null,
+                central_registered_mobile: meData?.registered_mobile || null
+            })
             setLoading('')
         }).catch((error) => {
             dispatch(toast.push.error({ message: error.message }))
@@ -77,21 +90,18 @@ const SecurityPrivacy = () => {
                                     <MdArrowForward />
                                 </div>
                             </div>
-                            <div className="listCard2-listing action-allow">
+                            <div className="listCard2-listing">
                                 <div className="listing-icon">
                                     <MdOutlinePassword />
                                 </div>
                                 <div className="listing-item">
                                     <div className="listing-label">
-                                        <p>OTP Verification</p>
+                                        <p>One-Time OTP (SMS & WhatsApp)</p>
                                     </div>
                                     <div className="listing-value">
-                                        <p style={{ color: 'var(--color-warning)', fontStyle: "italic" }}>Disable</p>
+                                        <Badge text={'Enabled'} className={'success-not-fill'} />
                                     </div>
                                 </div>
-                                {/* <div className="listing-right">
-                                    <MdArrowForward />
-                                </div> */}
                             </div>
                         </div>
 

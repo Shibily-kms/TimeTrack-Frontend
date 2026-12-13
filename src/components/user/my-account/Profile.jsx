@@ -20,6 +20,7 @@ import { BsWhatsapp } from "react-icons/bs";
 import Modal from '../../common/modal/Modal';
 import EditProfile from '../my-account-sub/EditProfile';
 import SingleContact from '../my-account-sub/SingleContact';
+import VerifyPrimaryMobile from '../my-account-sub/VerifyPrimaryMobile';
 import { useNavigate } from 'react-router-dom';
 import ProfileStatusSemi from '../profile-status/ProfileStatusSemi';
 import { convertAmount } from '../../../assets/javascript/formate-helper';
@@ -242,9 +243,7 @@ const Profile = () => {
                                     <MdArrowForward />
                                 </div>
                             </div>
-                            <div className="listCard2-listing action-allow"
-                                onClick={() => openModal('Primary number', <SingleContact label={'primary_number'} type={'mobile'}
-                                    contact={userData?.primary_number} setModal={setModal} setUserData={setUserData} />)}>
+                            <div className="listCard2-listing">
                                 <div className="listing-icon">
                                     <TbPhoneCheck />
                                 </div>
@@ -259,9 +258,19 @@ const Profile = () => {
                                             className={userData?.primary_number?.verified ? "success-not-fill" : 'warning-not-fill'} />}
                                     </div>
                                 </div>
-                                <div className="listing-right">
-                                    <MdArrowForward />
-                                </div>
+                                {userData?.primary_number?.number && !userData.primary_number.verified &&
+                                    <div className="listing-right">
+                                        <SingleButton name="Verify" type="button" classNames="sm btn-primary"
+                                            onClick={() => openModal('Verify primary number',
+                                                <VerifyPrimaryMobile onVerified={(verifiedAt) => {
+                                                    setUserData((state) => ({
+                                                        ...state,
+                                                        primary_number: { ...state.primary_number, verified: verifiedAt }
+                                                    }))
+                                                    setModal({ status: false })
+                                                }} />
+                                            )} />
+                                    </div>}
                             </div>
                             <div className="listCard2-listing action-allow"
                                 onClick={() => openModal('Secondary number', <SingleContact label={'secondary_number'} type={'mobile'}

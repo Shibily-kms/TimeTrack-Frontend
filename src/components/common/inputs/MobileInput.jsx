@@ -18,12 +18,18 @@ function MobileInput({
 }) {
     const [inputType, setInputType] = useState('')
 
-    const handleOnChange = (v, d, e, f) => {
-        let countryCode = d?.dialCode, mobile = null
-        const codeLength = d.dialCode.length;
-        mobile = v.slice(codeLength);
+    const handleOnChange = (v, d) => {
+        const countryCode = String(d?.dialCode || '91').replace(/^\++/, '');
+        const cleanVal = String(v || '').replace(/^\++/, '');
+        const mobile = cleanVal.startsWith(countryCode)
+            ? cleanVal.slice(countryCode.length)
+            : cleanVal;
         onChangeFun({ country_code: countryCode, number: mobile, name })
     };
+
+    const sanitizedValue = String(value || '')
+        .replace(/undefined|null/g, '')
+        .replace(/^\++/, '');
     useEffect(() => {
         if (inputType) {
             setInputType(type)
@@ -39,7 +45,7 @@ function MobileInput({
                     onlyCountries={onlyCountries || []}
                     country={'in'}
                     enableSearch={enableSearch}
-                    value={value}
+                    value={sanitizedValue}
                     onChange={handleOnChange}
                     placeholder='91 98765-43210'
                 />

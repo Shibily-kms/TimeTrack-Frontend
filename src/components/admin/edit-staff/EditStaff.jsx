@@ -174,8 +174,7 @@ function EditStaff({ data, setModal, setData }) {
                             <SingleButton type={'submit'} classNames={'lg btn-tertiary'} name={'Update Staff'} loading={loading === 'submit'} />
                         </div>
                         <p className='smallTD1' style={{ marginTop: '15px' }}>
-                            Mobile numbers and email addresses can only be updated by users themselves, as any changes require OTP verification for security purposes.
-                            Administrators are not authorized to modify these details.
+                            To update a worker&apos;s Primary (login) mobile number, use the Change button under Mobile numbers on the Staff Profile page. Secondary numbers, WhatsApp, and email addresses are verified by the worker.
                         </p>
                     </form>}
             </div>

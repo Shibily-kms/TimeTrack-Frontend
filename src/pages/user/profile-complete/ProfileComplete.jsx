@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import './profile-complete.scss'
-import Cookies from 'js-cookie';
 import ProfileStatusSemi from '../../../components/user/profile-status/ProfileStatusSemi'
 import SpinWithMessage from '../../../components/common/spinners/SpinWithMessage'
 import { ttSv2Axios } from '../../../config/axios'
@@ -14,7 +13,7 @@ const ProfileComplete = () => {
     const [loading, setLoading] = useState('fetch')
     const [data, setData] = useState({})
     const { user } = useSelector((state) => state.userAuth)
-    const dvcId = Cookies.get('DVC_ID');
+    const dvcId = user?.session_id || user?.dvc_id || '';
 
     useEffect(() => {
         ttSv2Axios.get(`/worker/account/${user?.acc_id}/profile-status`).then((response) => {
@@ -141,12 +140,8 @@ const ProfileComplete = () => {
                             <div className="head-div">
                                 <h3>Primary number {(data?.report?.primary_number === "Ok" && data?.report?.pn_verification !== 'Ok') && 'Verification'}</h3>
                                 <p>{(data?.report?.primary_number !== "Ok" || data?.report?.pn_verification !== "Ok")
-                                    && "To complete, navigate to Profile > Contact info > Primary number."}</p>
+                                    && "Sign in once via One-Time OTP to verify, or contact HR to update your login mobile."}</p>
                             </div>
-                            {(data?.report?.primary_number !== "Ok" || data?.report?.pn_verification !== "Ok") &&
-                                <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#contact_info')} />
-                                </div>}
                         </div>
 
                         {/* Official number */}

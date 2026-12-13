@@ -28,19 +28,12 @@ function SinglePage({ pageHead, children }) {
 
 
     const handlePopupModalClose = (obj) => {
-        if (!verifyContacts?.primary_number?.verified || !verifyContacts?.whatsapp_number?.verified) {
-            dispatch(toast.push.error({ message: 'You need to be verified first to proceed.' }))
+        if (verifyContacts?.whatsapp_number && !verifyContacts?.whatsapp_number?.verified) {
+            dispatch(toast.push.error({ message: 'You need to verify your WhatsApp number to proceed.' }))
             return
         }
        
         setModal(obj)
-    }
-
-    const primaryNumberVerify = (primary_number) => {
-        setModal({
-            status: true, title: 'Verify Primary number', content: <SingleContact label={'primary_number'} type={'mobile'}
-                contact={primary_number} setModal={setModal} setUserData={setUserData} />
-        })
     }
 
     const whatsappNumberVerify = (whatsapp_number) => {
@@ -86,9 +79,7 @@ function SinglePage({ pageHead, children }) {
     }, []);
 
     useEffect(() => {
-        if (verifyContacts?.primary_number && !verifyContacts?.primary_number?.verified) {
-            primaryNumberVerify(verifyContacts?.primary_number)
-        } else if (verifyContacts?.whatsapp_number && !verifyContacts?.whatsapp_number?.verified) {
+        if (verifyContacts?.whatsapp_number && !verifyContacts?.whatsapp_number?.verified) {
             whatsappNumberVerify(verifyContacts?.whatsapp_number)
         }
     }, [verifyContacts])
