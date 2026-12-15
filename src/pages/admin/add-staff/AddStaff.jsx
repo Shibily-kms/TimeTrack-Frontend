@@ -64,7 +64,12 @@ const AddStaff = ({ setPageHead }) => {
             return
         }
 
-        ttCv2Axios.post('/worker/new-account', form).then(() => {
+        const relative = form.relative_number || {}
+        const relativeName = (form.relative_name || '').trim()
+        ttCv2Axios.post('/worker/new-account', {
+            ...form,
+            ...(relativeName || relative.number ? { relative_contact: { ...relative, name: relativeName } } : {})
+        }).then(() => {
             dispatch(toast.push.success({ message: 'New account created' }))
             navigate('/admin/staff-list')
         }).catch((error) => {
@@ -112,16 +117,25 @@ const AddStaff = ({ setPageHead }) => {
                         <NormalInput name='district' id={'district'} value={form?.district} onChangeFun={handleChange} label='District' isRequired={false} />
                         <NormalInput name='state' id={'state'} value={form?.state} onChangeFun={handleChange} label='State' isRequired={false} />
 
+                    </div>
+
+                    <div className="section-title-div"><h3>Mobile numbers</h3></div>
+                    <div className="sections">
                         <MobileInput onChangeFun={handleMobileNumber} name='primary_number' value={`${form?.primary_number?.country_code}${form?.primary_number?.number}`}
                             label='Primary number' onlyCountries={['in']} />
                         <MobileInput onChangeFun={handleMobileNumber} name='secondary_number' value={`${form?.secondary_number?.country_code}${form?.secondary_number?.number}`}
                             label='Secondary number' onlyCountries={['in']} isRequired={false} />
-                        <MobileInput onChangeFun={handleMobileNumber} name='whatsapp' value={`${form?.whatsapp?.country_code}${form?.whatsapp?.number}`}
-                            label='Whatsapp number' onlyCountries={['in']} isRequired={false} />
-                        <NormalInput name='email_id' id={'email_id'} type='email' value={form?.email_id} onChangeFun={handleChange} label='Email Address'
-                            isRequired={false} />
-                        <SelectInput name='blood_group' id={'blood_group'} values={blood_groups?.map((bg) => ({ option: `${bg}ve`, value: bg }))}
-                            onChangeFun={handleChange} label='Blood Group' firstOption={{ option: 'Select...', value: '' }} isRequired={false} />
+                        <MobileInput onChangeFun={handleMobileNumber} name='official_number' value={`${form?.official_number?.country_code}${form?.official_number?.number}`}
+                            label='Official number' onlyCountries={['in']} isRequired={false} />
+                    </div>
+
+                    <div className="section-title-div"><h3>Relative contact</h3></div>
+                    <div className="sections">
+                        <NormalInput name="relative_name" label="Relative’s name" value={form.relative_name || ''}
+                            onChangeFun={handleChange} maxLength={100} isRequired={false} />
+                        <MobileInput name="relative_number" label="Relative’s mobile number" value={form.relative_number?.number
+                            ? form.relative_number.country_code + form.relative_number.number : ''}
+                            onChangeFun={handleMobileNumber} isRequired={false} enableSearch />
                     </div>
 
                     <div className="section-title-div">
@@ -131,8 +145,6 @@ const AddStaff = ({ setPageHead }) => {
                         <SelectInput name='designation' id={'designation'} values={designations} onChangeFun={handleChange} label='Designation'
                             firstOption={{ option: 'Select...', value: '' }} />
                         <NormalInput name='sid' id={'sid'} value={form?.sid} onChangeFun={handleChange} label='Staff ID (SRL NO)' />
-                        <MobileInput onChangeFun={handleMobileNumber} name='official_number' value={`${form?.official_number?.country_code}${form?.official_number?.number}`}
-                            label='Official number' onlyCountries={['in']} isRequired={false} />
                         <NormalInput label='Monthly Salary' name='current_salary' type='number' id={'current_salary'} value={form?.current_salary}
                             min={'0'} onChangeFun={handleChange} />
                         <NormalInput label={`Working Days (${months[new Date().getMonth()]})`} name='current_working_days' type='number' id={'current_working_days'} value={form?.current_working_days}

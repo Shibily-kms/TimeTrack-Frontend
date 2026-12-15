@@ -73,7 +73,7 @@ const AddProAccount = ({ setData }) => {
                                             : <span>{verification?.primary_number}</span>}
                                     </div>
                                     <div className="item-div">
-                                        <p>Whatsapp number</p>
+                                        <p>WhatsApp verification</p>
                                         {verification?.whatsapp_number === 'ok'
                                             ? <FaCircleCheck />
                                             : <span>{verification?.whatsapp_number}</span>}

@@ -7,20 +7,16 @@ import SpinWithMessage from '../../common/spinners/SpinWithMessage';
 import { findAgeFromDate } from '../../../assets/javascript/find-helpers';
 import {
     TbCalendarSmile, TbGenderBigender, TbCalendarPlus, TbClockPlay, TbArrowForwardUpDouble, TbCash,
-    TbPhone, TbPhoneCheck, TbPhoneIncoming,
     TbSettingsAutomation
 } from "react-icons/tb";
 import SingleButton from '../../common/buttons/SingleButton';
-import { GrEdit } from "react-icons/gr";
 import { getTimeFromSecond } from '../../../assets/javascript/date-helper';
 import Badge from '../../common/badge/Badge';
-import { MdArrowForward, MdOutlineAlternateEmail, MdOutlineNumbers } from "react-icons/md";
+import { MdOutlineAlternateEmail, MdOutlineNumbers } from "react-icons/md";
 import { PiDropBold } from "react-icons/pi";
-import { BsWhatsapp } from "react-icons/bs";
 import Modal from '../../common/modal/Modal';
-import EditProfile from '../my-account-sub/EditProfile';
 import SingleContact from '../my-account-sub/SingleContact';
-import VerifyPrimaryMobile from '../my-account-sub/VerifyPrimaryMobile';
+import { StaffMobileNumbers, StaffRelativeContact } from '../../common/staff-contacts/StaffContacts';
 import { useNavigate } from 'react-router-dom';
 import ProfileStatusSemi from '../profile-status/ProfileStatusSemi';
 import { convertAmount } from '../../../assets/javascript/formate-helper';
@@ -51,6 +47,28 @@ const Profile = () => {
         setModal({ status: true, title, content })
     }
 
+    const renderPhoneVerification = (field, title) => {
+        const contact = userData?.[field]
+        if (!contact?.number) return null
+        const channels = [
+            { key: 'sms', label: 'SMS', verified: contact.verified },
+            { key: 'whatsapp', label: 'WhatsApp', verified: contact.wa_verified }
+        ].filter((channel) => !channel.verified)
+        if (!channels.length) return null
+
+        return (
+            <div className="staff-phone-actions">
+                {channels.map((channel) => (
+                    <SingleButton key={channel.key} name={'Verify via ' + channel.label} type="button" classNames="sm btn-primary"
+                        onClick={() => openModal('Verify ' + title.toLowerCase() + ' via ' + channel.label,
+                            <SingleContact key={field + '-' + channel.key} label={field} contact={contact} channel={channel.key}
+                                setModal={setModal} setUserData={setUserData} />
+                        )} />
+                ))}
+            </div>
+        )
+    }
+
     return (
         <>
             <Modal modal={modal} setModal={setModal} />
@@ -67,10 +85,6 @@ const Profile = () => {
                             <div className="title-section">
                                 <h3>Basic Info</h3>
                                 <p className='desc'>Your personal information</p>
-                            </div>
-                            <div className="right-section">
-                                <SingleButton name={'Edit'} stIcon={<GrEdit />} classNames={'sm btn-primary'}
-                                    onClick={() => openModal('Update Profile', <EditProfile userData={userData} setUserData={setUserData} setModal={setModal} />)} />
                             </div>
                         </div>
                         <div className="listCard2listing-div">
@@ -210,144 +224,21 @@ const Profile = () => {
                         </div>
                     </div>
 
-                    {/* Contact Info */}
-                    <div className="listCard2-div" id='contact_info'>
-                        <div className="listCard2-head-div">
-                            <div className="title-section">
-                                <h3>Contact Info</h3>
-                                <p className='desc'>All contact information</p>
-                            </div>
-                            <div className="right-section">
-
-                            </div>
-                        </div>
-                        <div className="listCard2listing-div">
-                            <div className="listCard2-listing action-allow"
-                                onClick={() => openModal('Email Address', <SingleContact type={'email'} label={'email_address'}
-                                    contact={userData?.email_address} setModal={setModal} setUserData={setUserData} />)}>
-                                <div className="listing-icon">
-                                    <MdOutlineAlternateEmail />
-                                </div>
-                                <div className="listing-item">
-                                    <div className="listing-label">
-                                        <p>Email Address</p>
-                                    </div>
-                                    <div className="listing-value">
-                                        <p>{userData?.email_address?.mail || 'Nill'}</p>
-                                        {/* {userData?.email_address?.mail && <Badge
-                                            text={userData?.email_address?.verified ? "Verified" : 'Unverified'}
-                                            className={userData?.email_address?.verified ? "success-not-fill" : 'warning-not-fill'} />} */}
-                                    </div>
-                                </div>
-                                <div className="listing-right">
-                                    <MdArrowForward />
-                                </div>
-                            </div>
-                            <div className="listCard2-listing">
-                                <div className="listing-icon">
-                                    <TbPhoneCheck />
-                                </div>
-                                <div className="listing-item">
-                                    <div className="listing-label">
-                                        <p>Primary number</p>
-                                    </div>
-                                    <div className="listing-value">
-                                        <p>{userData?.primary_number?.country_code} {userData?.primary_number?.number}</p>
-                                        {userData?.primary_number?.number && <Badge
-                                            text={userData?.primary_number?.verified ? "Verified" : 'Unverified'}
-                                            className={userData?.primary_number?.verified ? "success-not-fill" : 'warning-not-fill'} />}
-                                    </div>
-                                </div>
-                                {userData?.primary_number?.number && !userData.primary_number.verified &&
-                                    <div className="listing-right">
-                                        <SingleButton name="Verify" type="button" classNames="sm btn-primary"
-                                            onClick={() => openModal('Verify primary number',
-                                                <VerifyPrimaryMobile onVerified={(verifiedAt) => {
-                                                    setUserData((state) => ({
-                                                        ...state,
-                                                        primary_number: { ...state.primary_number, verified: verifiedAt }
-                                                    }))
-                                                    setModal({ status: false })
-                                                }} />
-                                            )} />
-                                    </div>}
-                            </div>
-                            <div className="listCard2-listing action-allow"
-                                onClick={() => openModal('Secondary number', <SingleContact label={'secondary_number'} type={'mobile'}
-                                    contact={userData?.secondary_number} setModal={setModal} setUserData={setUserData} />)}>
-                                <div className="listing-icon">
-                                    <TbPhone />
-                                </div>
-                                <div className="listing-item">
-                                    <div className="listing-label">
-                                        <p>Secondary number</p>
-                                    </div>
-                                    <div className="listing-value">
-                                        <p>{userData?.secondary_number?.country_code} {userData?.secondary_number?.number}</p>
-                                        {userData?.secondary_number?.number && <Badge
-                                            text={userData?.secondary_number?.verified ? "Verified" : 'Unverified'}
-                                            className={userData?.secondary_number?.verified ? "success-not-fill" : 'warning-not-fill'} />}
-                                    </div>
-                                </div>
-                                <div className="listing-right">
-                                    <MdArrowForward />
-                                </div>
-                            </div>
-                            <div className="listCard2-listing action-allow"
-                                onClick={() => openModal('Official number', <SingleContact label={'official_number'} type={'mobile'}
-                                    contact={userData?.official_number} setModal={setModal} setUserData={setUserData} />)}>
-                                <div className="listing-icon">
-                                    <TbPhoneIncoming />
-                                </div>
-                                <div className="listing-item">
-                                    <div className="listing-label">
-                                        <p>Official number</p>
-                                    </div>
-                                    <div className="listing-value">
-                                        <p>{userData?.official_number?.country_code} {userData?.official_number?.number}</p>
-                                        {userData?.official_number?.number && <Badge
-                                            text={userData?.official_number?.verified ? "Verified" : 'Unverified'}
-                                            className={userData?.official_number?.verified ? "success-not-fill" : 'warning-not-fill'} />}
-                                    </div>
-                                </div>
-                                <div className="listing-right">
-                                    <MdArrowForward />
-                                </div>
-                            </div>
-                            <div className="listCard2-listing action-allow"
-                                onClick={() => openModal('Whatsapp number', <SingleContact label={'whatsapp_number'} type={'whatsapp'}
-                                    contact={userData?.whatsapp_number} setModal={setModal} setUserData={setUserData} />)}>
-                                <div className="listing-icon">
-                                    <BsWhatsapp />
-                                </div>
-                                <div className="listing-item">
-                                    <div className="listing-label">
-                                        <p>Whatsapp number</p>
-                                    </div>
-                                    <div className="listing-value">
-                                        <p>{userData?.whatsapp_number?.country_code} {userData?.whatsapp_number?.number}</p>
-                                        {userData?.whatsapp_number?.number && <Badge
-                                            text={userData?.whatsapp_number?.verified ? "Verified" : 'Unverified'}
-                                            className={userData?.whatsapp_number?.verified ? "success-not-fill" : 'warning-not-fill'} />}
-                                    </div>
-                                </div>
-                                <div className="listing-right">
-                                    <MdArrowForward />
-                                </div>
-                            </div>
+                    <StaffMobileNumbers data={userData} actionFor={renderPhoneVerification} />
+                    <StaffRelativeContact contact={userData.relative_contact} />
+                    <div className="listCard2-div">
+                        <div className="listCard2-head-div"><h3>Email address</h3></div>
+                        <div className="listCard2-listing">
+                            <div className="listing-icon"><MdOutlineAlternateEmail /></div>
+                            <div className="listing-item"><p>{userData?.email_address?.mail || 'Not set'}</p></div>
                         </div>
                     </div>
-
                     {/* Address */}
                     <div className="listCard2-div" id='your_address'>
                         <div className="listCard2-head-div">
                             <div className="title-section">
                                 <h3>Your Address</h3>
                                 <p className='desc'>Manage address associated with Alliance</p>
-                            </div>
-                            <div className="right-section">
-                                <SingleButton name={'Edit'} stIcon={<GrEdit />} classNames={'sm btn-primary'}
-                                    onClick={() => openModal('Update Profile', <EditProfile userData={userData} setUserData={setUserData} setModal={setModal} />)} />
                             </div>
                         </div>
                         <div className="listCard2listing-div">

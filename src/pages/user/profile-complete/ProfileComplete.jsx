@@ -82,12 +82,8 @@ const ProfileComplete = () => {
                             </div>
                             <div className="head-div">
                                 <h3>Gender</h3>
-                                <p>{data?.report?.gender !== "Ok" && "To complete, navigate to Profile > Edit."}</p>
+                                <p>{data?.report?.gender !== "Ok" && "Contact HR to update this detail."}</p>
                             </div>
-                            {data?.report?.gender !== "Ok" &&
-                                <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#basic_info')} />
-                                </div>}
                         </div>
 
                         {/* Blood Group */}
@@ -99,12 +95,8 @@ const ProfileComplete = () => {
                             </div>
                             <div className="head-div">
                                 <h3>Blood Group</h3>
-                                <p>{data?.report?.blood_group !== "Ok" && "To complete, navigate to Profile > Edit."}</p>
+                                <p>{data?.report?.blood_group !== "Ok" && "Contact HR to update this detail."}</p>
                             </div>
-                            {data?.report?.blood_group !== "Ok" &&
-                                <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#basic_info')} />
-                                </div>}
                         </div>
 
                         {/* Address */}
@@ -120,14 +112,8 @@ const ProfileComplete = () => {
                                 <h3>Address</h3>
                                 <p>{(data?.report?.address !== "Ok" || data?.report?.place !== "Ok" || data?.report?.pin_code !== "Ok"
                                     || data?.report?.district !== "Ok" || data?.report?.state !== "Ok"
-                                ) && "To complete, navigate to Profile > Your Address > Edit."}</p>
+                                ) && "Contact HR to update your address."}</p>
                             </div>
-                            {(data?.report?.address !== "Ok" || data?.report?.place !== "Ok" || data?.report?.pin_code !== "Ok"
-                                || data?.report?.district !== "Ok" || data?.report?.state !== "Ok"
-                            ) &&
-                                <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#your_address')} />
-                                </div>}
                         </div>
 
                         {/* Primary number */}
@@ -138,45 +124,31 @@ const ProfileComplete = () => {
                                     : <div className="icon-box"><FaExclamation /></div>}
                             </div>
                             <div className="head-div">
-                                <h3>Primary number {(data?.report?.primary_number === "Ok" && data?.report?.pn_verification !== 'Ok') && 'Verification'}</h3>
-                                <p>{(data?.report?.primary_number !== "Ok" || data?.report?.pn_verification !== "Ok")
-                                    && "Sign in once via One-Time OTP to verify, or contact HR to update your login mobile."}</p>
+                                <h3>Primary number {(data?.report?.primary_number === "Ok" && data?.report?.pn_verification !== 'Ok') && 'SMS verification'}</h3>
+                                <p>{data?.report?.primary_number !== "Ok" ? "Contact HR to add your primary number."
+                                    : data?.report?.pn_verification !== "Ok" && "Verify your primary number by SMS in Profile > Contact info."}</p>
                             </div>
-                        </div>
-
-                        {/* Official number */}
-                        <div className="item-div">
-                            <div className="icon-div">
-                                {(data?.report?.official_number === "Ok" && data?.report?.on_verification === "Ok")
-                                    ? <div className="icon-box success"><FaCheck /></div>
-                                    : <div className="icon-box"><FaExclamation /></div>}
-                            </div>
-                            <div className="head-div">
-                                <h3>Official number {(data?.report?.official_number === "Ok" && data?.report?.on_verification !== 'Ok') && 'Verification'}</h3>
-                                <p>{(data?.report?.official_number !== "Ok" || data?.report?.on_verification !== "Ok")
-                                    && "To complete, navigate to Profile > Contact info > Official number."}</p>
-                            </div>
-                            {(data?.report?.official_number !== "Ok" || data?.report?.on_verification !== "Ok") &&
+                            {data?.report?.primary_number === "Ok" && data?.report?.pn_verification !== "Ok" &&
                                 <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#contact_info')} />
+                                    <SingleButton classNames={'sm btn-secondary'} name={'Verify'} onClick={() => navigate('/my-account/profile?page=more#contact_info')} />
                                 </div>}
                         </div>
 
-                        {/* Whatsapp number */}
                         <div className="item-div">
                             <div className="icon-div">
-                                {(data?.report?.whatsapp_number === "Ok" && data?.report?.wn_verification === "Ok")
+                                {data?.report?.mobile_whatsapp_verification === 'Ok'
                                     ? <div className="icon-box success"><FaCheck /></div>
                                     : <div className="icon-box"><FaExclamation /></div>}
                             </div>
                             <div className="head-div">
-                                <h3>Whatsapp number {(data?.report?.whatsapp_number === "Ok" && data?.report?.wn_verification !== 'Ok') && 'Verification'}</h3>
-                                <p>{(data?.report?.whatsapp_number !== "Ok" || data?.report?.wn_verification !== "Ok")
-                                    && "To complete, navigate to Profile > Contact info > Whatsapp number."}</p>
+                                <h3>WhatsApp verification</h3>
+                                <p>{data?.report?.mobile_whatsapp_verification !== 'Ok' &&
+                                    'Verify a primary, secondary, or official number in your profile.'}</p>
                             </div>
-                            {(data?.report?.whatsapp_number !== "Ok" || data?.report?.wn_verification !== "Ok") &&
+                            {data?.report?.mobile_whatsapp_verification !== 'Ok' &&
                                 <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#contact_info')} />
+                                    <SingleButton classNames="sm btn-secondary" name="View mobile numbers"
+                                        onClick={() => navigate('/my-account/profile?page=more#contact_info')} />
                                 </div>}
                         </div>
 
@@ -189,12 +161,8 @@ const ProfileComplete = () => {
                             </div>
                             <div className="head-div">
                                 <h3>Email Address</h3>
-                                <p>{data?.report?.email_address !== "Ok" && "To complete, navigate to Profile > Contact info > Email Address."}</p>
+                                <p>{data?.report?.email_address !== "Ok" && "Contact HR to update your email address."}</p>
                             </div>
-                            {data?.report?.email_address !== "Ok" &&
-                                <div className="action-div">
-                                    <SingleButton classNames={'sm btn-secondary'} name={'Setup'} onClick={() => navigate('/my-account/profile?page=more#contact_info')} />
-                                </div>}
                         </div>
 
                         {/* Designation */}

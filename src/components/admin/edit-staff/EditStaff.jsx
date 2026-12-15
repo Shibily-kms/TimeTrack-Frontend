@@ -47,7 +47,10 @@ function EditStaff({ data, setModal, setData }) {
             return
         }
 
-        ttCv2Axios.put(`/worker/account/${form?._id}/info`, form).then(() => {
+        ttCv2Axios.put(`/worker/account/${form?._id}/info`, {
+            ...form,
+            email_address: { mail: form.email || '' }
+        }).then((response) => {
 
             let timeSplit = form?.current_working_time?.split(':')
             timeSplit = (timeSplit[0] * 3600) + (timeSplit[1] * 60)
@@ -67,7 +70,8 @@ function EditStaff({ data, setModal, setData }) {
                     post: form?.post,
                     pin_code: form?.pin_code,
                     district: form?.district,
-                    state: form?.state
+                    state: form?.state,
+                    country: form?.country
                 },
                 current_salary: form.current_salary,
                 current_working_days: form.current_working_days,
@@ -75,7 +79,8 @@ function EditStaff({ data, setModal, setData }) {
                 join_date: form.join_date,
                 work_mode: form.work_mode,
                 e_type: form.e_type,
-                blood_group: form?.blood_group
+                blood_group: form?.blood_group,
+                ...response.data
             }))
             setLoading('')
             setModal({ status: false })
@@ -101,6 +106,8 @@ function EditStaff({ data, setModal, setData }) {
             pin_code: data?.address?.pin_code,
             district: data?.address?.district,
             state: data?.address?.state,
+            country: data?.address?.country,
+            email: data?.email_address?.mail || '',
             current_salary: data?.current_salary,
             current_working_days: data?.current_working_days,
             current_working_time: secondsToHHMM(data?.current_working_time || 0),
@@ -149,8 +156,14 @@ function EditStaff({ data, setModal, setData }) {
                             <NormalInput label='Pin code' name='pin_code' type='number' id={'pin_code'} value={form?.pin_code} onChangeFun={handleChange} isRequired={false} />
                             <NormalInput label='District' name='district' id={'district'} value={form?.district} onChangeFun={handleChange} isRequired={false} />
                             <NormalInput label='State' name='state' id={'state'} value={form?.state} onChangeFun={handleChange} isRequired={false} />
+                            <NormalInput label="Country" name="country" value={form?.country} onChangeFun={handleChange} isRequired={false} />
                             <SelectInput name='blood_group' id={'blood_group'} values={bloodGroups}
                                 onChangeFun={handleChange} label='Blood Group' firstOption={{ option: 'Select...', value: '' }} isRequired={false} />
+                        </div>
+                        <h3>Contact details</h3>
+                        <div className="sections">
+                            <NormalInput label="Email address" name="email" type="email" value={form?.email}
+                                onChangeFun={handleChange} isRequired={false} />
                         </div>
                         <h3>Profession details</h3>
                         <div className="sections">
@@ -174,7 +187,7 @@ function EditStaff({ data, setModal, setData }) {
                             <SingleButton type={'submit'} classNames={'lg btn-tertiary'} name={'Update Staff'} loading={loading === 'submit'} />
                         </div>
                         <p className='smallTD1' style={{ marginTop: '15px' }}>
-                            To update a worker&apos;s Primary (login) mobile number, use the Change button under Mobile numbers on the Staff Profile page. Secondary numbers, WhatsApp, and email addresses are verified by the worker.
+                            Use the Mobile numbers and Relative contact sections to update those details.
                         </p>
                     </form>}
             </div>

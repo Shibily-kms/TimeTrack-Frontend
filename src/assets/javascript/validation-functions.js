@@ -1,10 +1,16 @@
 export const createStaffFormValidation = (data) => {
-    if (data.first_name[0] === ' ' || data.last_name[0] === ' ' || data.sid[0] === ' ' || data.current_working_time[0] === ' ') {
+    if ([data.first_name, data.last_name, data.sid, data.current_working_time].some((value) => value?.startsWith(' '))) {
         return ['error', 'Space is not accepted as the first character']
     }
 
-    if (data?.primary_number?.number < 7) {
-        return ['error', 'Enter valid Primary number formate']
+    const primary = data?.primary_number
+    const secondary = data?.secondary_number
+    const code = (phone) => String(phone?.country_code || '91').replace(/^\++/, '')
+    if (!/^\d{7,14}$/.test(primary?.number || '')) {
+        return ['error', 'Enter a valid primary number']
+    }
+    if (secondary?.number === primary.number && code(secondary) === code(primary)) {
+        return ['error', 'The primary and secondary numbers cannot be the same']
     }
     return false
 }

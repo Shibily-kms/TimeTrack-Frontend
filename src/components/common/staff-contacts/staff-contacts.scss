@@ -1,0 +1,57 @@
+.staff-contact-section {
+    border: 1px solid var(--border-primary);
+    border-radius: 14px;
+    margin-bottom: 20px;
+    padding: clamp(16px, 2.4vw, 28px);
+    scroll-margin-top: 16px;
+}
+
+.staff-contact-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.staff-phone-grid,
+.staff-relative-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 14px;
+    margin: 16px 0 0;
+}
+
+.staff-contact-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+}
+
+.staff-phone-status,
+.staff-phone-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.staff-contact-section :is(h3, h4, p, dd) {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.staff-contact-item h4,
+.staff-relative-details dt {
+    color: var(--text-c2);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.staff-relative-details dd,
+.staff-contact-heading + p {
+    margin-top: 5px;
+}

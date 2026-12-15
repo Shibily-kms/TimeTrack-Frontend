@@ -16,10 +16,11 @@ import Modal from '../../../components/common/modal/Modal'
 import Badge from '../../../components/common/badge/Badge'
 import { FaCheckCircle } from "react-icons/fa";
 import { findAgeFromDate } from '../../../assets/javascript/find-helpers'
-import { BiSolidErrorCircle } from 'react-icons/bi'
-import { RiShieldStarLine, RiVerifiedBadgeFill } from 'react-icons/ri'
+import { RiShieldStarLine } from 'react-icons/ri'
 import EditStaff from '../../../components/admin/edit-staff/EditStaff'
 import UpdatePrimaryMobile from '../../../components/admin/edit-staff/UpdatePrimaryMobile'
+import EditStaffContact from '../../../components/admin/edit-staff/EditStaffContact'
+import { StaffMobileNumbers, StaffRelativeContact } from '../../../components/common/staff-contacts/StaffContacts'
 import { GrEdit } from 'react-icons/gr'
 import { FiSettings } from "react-icons/fi";
 import { GoTrash } from 'react-icons/go'
@@ -32,8 +33,41 @@ const StaffProfile = ({ setPageHead }) => {
   const [loading, setLoading] = useState('fetch')
   const [modal, setModal] = useState({ status: false })
   const [todo, setTodo] = useState([])
+  const [updatingAccess, setUpdatingAccess] = useState(false)
   const { user } = useSelector((state) => state.userAuth)
+  const blocked = data?.auth_status === 'SUSPENDED'
+  const canChangeAccess = !data?.delete && ['ACTIVE', 'PENDING', 'SUSPENDED'].includes(data?.auth_status) &&
+    user?.allowed_origins?.includes('ttcr_stfAcc_write')
 
+  const toggleAccess = async () => {
+    const message = blocked
+      ? 'Unblock this worker and allow sign-in again?'
+      : 'Block this worker and sign them out of Alliance applications?'
+    if (updatingAccess || !window.confirm(message)) return
+    setUpdatingAccess(true)
+    try {
+      const response = await ttCv2Axios.put(`/worker/account/${staff_id}/block`, { blocked: !blocked })
+      setData((previous) => ({ ...previous, auth_status: response.data.auth_status }))
+      dispatch(toast.push.success({ message: response.message }))
+    } catch (error) {
+      dispatch(toast.push.error({ message: error.message }))
+    } finally {
+      setUpdatingAccess(false)
+    }
+  }
+
+  const canEditProfile = !data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write')
+
+  const openContactEditor = (field, label, contact) => {
+    const onSave = (changes) => {
+      setData((previous) => ({ ...previous, ...changes }))
+      setModal({ status: false })
+    }
+    const content = field === 'primary_number'
+      ? <UpdatePrimaryMobile staffId={staff_id} currentPrimary={contact} setData={setData} setModal={setModal} />
+      : <EditStaffContact staffId={staff_id} field={field} label={label} contact={contact} onSave={onSave} />
+    setModal({ status: true, title: (contact?.number ? 'Update ' : 'Add ') + label.toLowerCase(), content })
+  }
 
   const openWorkModal = (data) => {
     setModal({
@@ -120,72 +154,16 @@ const StaffProfile = ({ setPageHead }) => {
               </div>
             </>}
         </div>
-        {/* Mobile numbers */}
-        <div className="list-details-div" id="title2">
-          <h3>Mobile numbers</h3>
-          {loading
-            ? <SpinWithMessage load={loading === 'fetch'} fullView />
-            : <>
-              <div className="list-item-div">
-                <span><p>Primary number</p></span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  <p>: {data?.primary_number?.country_code} {data?.primary_number?.number}
-                    {data?.primary_number?.verified
-                      ? <small className='verify ok'><RiVerifiedBadgeFill /> Verified</small>
-                      : <small className='verify not-ok'><BiSolidErrorCircle /> Unverified</small>}  </p>
-                  {!data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write') && (
-                    <SingleButton
-                      name={'Change'}
-                      stIcon={<GrEdit />}
-                      classNames={'sm btn-tertiary'}
-                      style={{ fontSize: '11px', padding: '3px 8px' }}
-                      onClick={() =>
-                        setModal({
-                          status: true,
-                          title: 'Update Primary Login Mobile',
-                          content: (
-                            <UpdatePrimaryMobile
-                              staffId={data?._id}
-                              currentPrimary={data?.primary_number}
-                              setData={setData}
-                              setModal={setModal}
-                            />
-                          )
-                        })
-                      }
-                    />
-                  )}
-                </span>
-              </div>
-              {data?.secondary_number?.number && <div className="list-item-div">
-                <span><p>Secondary number</p></span>
-                <span>
-                  <p>: {data?.secondary_number?.country_code} {data?.secondary_number?.number}
-                    {data?.secondary_number?.verified
-                      ? <small className='verify ok'><RiVerifiedBadgeFill /> Verified</small>
-                      : <small className='verify not-ok'><BiSolidErrorCircle /> Unverified</small>}  </p>
-                </span>
-              </div>}
-              {data?.official_number?.number && <div className="list-item-div">
-                <span><p>Official number</p></span>
-                <span>
-                  <p>: {data?.official_number?.country_code} {data?.official_number?.number}
-                    {data?.official_number?.verified
-                      ? <small className='verify ok'><RiVerifiedBadgeFill /> Verified</small>
-                      : <small className='verify not-ok'><BiSolidErrorCircle /> Unverified</small>}  </p>
-                </span>
-              </div>}
-              {data?.whatsapp_number?.number && <div className="list-item-div">
-                <span><p>Whatsapp number</p></span>
-                <span>
-                  <p>: {data?.whatsapp_number?.country_code} {data?.whatsapp_number?.number}
-                    {data?.whatsapp_number?.verified
-                      ? <small className='verify ok'><RiVerifiedBadgeFill /> Verified</small>
-                      : <small className='verify not-ok'><BiSolidErrorCircle /> Unverified</small>}  </p>
-                </span>
-              </div>}
-            </>}
-        </div>
+        {loading !== 'fetch' && (
+          <>
+            <StaffMobileNumbers data={data} actionFor={(field, label, contact) => canEditProfile &&
+              <SingleButton type="button" name={contact?.number ? 'Change number' : 'Add number'} classNames="sm btn-tertiary"
+                onClick={() => openContactEditor(field, label, contact)} />} />
+            <StaffRelativeContact contact={data.relative_contact} action={canEditProfile &&
+              <SingleButton type="button" name={data.relative_contact?.name ? 'Update relative' : 'Add relative'}
+                classNames="sm btn-primary" onClick={() => openContactEditor('relative_contact', 'Relative contact', data.relative_contact)} />} />
+          </>
+        )}
         {/* Professional */}
         <div className="list-details-div" id="title3">
           <div className="title">
@@ -199,6 +177,17 @@ const StaffProfile = ({ setPageHead }) => {
                 <span>: {data?.delete
                   ? <Badge text={'Resign'} className={'error-fill'} icon={<FaCheckCircle />} />
                   : <Badge text={'Active'} className={'success-fill'} icon={<FaCheckCircle />} />}
+                </span>
+              </div>
+              <div className="list-item-div">
+                <span><p>Alliance account</p></span>
+                <span>
+                  <Badge text={blocked ? 'Blocked' : ({
+                    ACTIVE: 'Active', PENDING: 'Pending activation', DISABLED: 'Disabled'
+                  }[data?.auth_status] || 'Unavailable')}
+                    className={blocked || data?.auth_status === 'DISABLED' ? 'error-fill' : 'success-not-fill'} />
+                  {canChangeAccess && <SingleButton type="button" name={blocked ? 'Unblock account' : 'Block account'}
+                    classNames={blocked ? 'sm btn-primary' : 'sm btn-danger'} onClick={toggleAccess} disabled={updatingAccess} />}
                 </span>
               </div>
               {data?.delete && <>
@@ -276,7 +265,8 @@ const StaffProfile = ({ setPageHead }) => {
             <h4>Sub menus</h4>
             <ul>
               <li onClick={() => scrollTo('title1')}>Personal Info</li>
-              <li onClick={() => scrollTo('title2')}>Mobile Numbers</li>
+              <li onClick={() => scrollTo('contact_info')}>Mobile Numbers</li>
+              <li onClick={() => scrollTo('relative_contact')}>Relative Contact</li>
               <li onClick={() => scrollTo('title3')}>Professional Info</li>
               {loading !== 'fetch' && !data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write') &&
                 <li onClick={() => scrollTo('title3')}>To Do List</li>}
