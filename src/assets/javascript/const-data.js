@@ -18,6 +18,8 @@ export const prospect_type = ['Lead', 'Enquiry', 'Installation']
 export const prospect_status = ['Completed', 'Cancelled']
 export const prospect_urgency = ['Hot', 'Warm', 'Cool']
 export const blood_groups = ['A+', 'A-', 'B+', 'B-', 'AB+', "AB-", "O+", "O-"]
+export const primary_relative_relationships = ['Spouse', 'Father', 'Mother', 'Son/Daughter', 'Brother/Sister', 'Guardian', 'Other']
+export const secondary_relative_relationships = ['Spouse', 'Father', 'Mother', 'Son/Daughter', 'Brother/Sister', 'Guardian', 'Friend/Colleague', 'Other']
 
 export const pro_account_area = ['ttcr']
 

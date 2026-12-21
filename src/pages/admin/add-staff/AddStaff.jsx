@@ -10,14 +10,19 @@ import MobileInput from '../../../components/common/inputs/MobileInput';
 import { createStaffFormValidation } from '../../../assets/javascript/validation-functions';
 import { useDispatch } from 'react-redux';
 import { PiDotFill } from "react-icons/pi";
-import { work_modes, e_types, blood_groups } from '../../../assets/javascript/const-data';
+import {
+    work_modes,
+    e_types,
+    primary_relative_relationships,
+    secondary_relative_relationships
+} from '../../../assets/javascript/const-data';
 import { useNavigate } from 'react-router-dom';
 
 
 const AddStaff = ({ setPageHead }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
-    const [form, setForm] = useState({})
+    const [form, setForm] = useState({ app_access_enabled: true })
     const [designations, setDesignations] = useState([])
     const [workMode, setWorkMode] = useState([])
     const [eType, setETypes] = useState([])
@@ -64,11 +69,67 @@ const AddStaff = ({ setPageHead }) => {
             return
         }
 
-        const relative = form.relative_number || {}
-        const relativeName = (form.relative_name || '').trim()
+        const buildRelativeEntry = (type, nameKey, relationshipKey, otherKey, numberKey, label) => {
+            const name = (form[nameKey] || '').trim()
+            const selectedRelationship = form[relationshipKey] || ''
+            const relationship = selectedRelationship === 'Other'
+                ? (form[otherKey] || '').trim()
+                : selectedRelationship
+            const phone = form[numberKey] || {}
+            const number = String(phone.number || '').trim()
+            const country_code = phone.country_code
+                ? String(phone.country_code).replace(/^\++/, '')
+                : '91'
+
+            const hasAny = Boolean(name || selectedRelationship || (form[otherKey] || '').trim() || number)
+            if (!hasAny) return { entry: null, error: null }
+            if (selectedRelationship === 'Other' && !relationship) {
+                return { entry: null, error: `Specify the ${label} relationship` }
+            }
+            if (!name || !relationship || !number) {
+                return { entry: null, error: `Complete ${label} full name, relationship, and mobile number` }
+            }
+            return {
+                entry: { type, name, relationship, country_code, number },
+                error: null
+            }
+        }
+
+        const primaryRel = buildRelativeEntry(
+            'primary',
+            'primary_relative_name',
+            'primary_relative_relationship',
+            'primary_relative_relationship_other',
+            'primary_relative_number',
+            'primary relative'
+        )
+        if (primaryRel.error) {
+            dispatch(toast.push.error({ message: primaryRel.error }))
+            setLoading('')
+            return
+        }
+
+        const secondaryRel = buildRelativeEntry(
+            'secondary',
+            'secondary_relative_name',
+            'secondary_relative_relationship',
+            'secondary_relative_relationship_other',
+            'secondary_relative_number',
+            'secondary contact'
+        )
+        if (secondaryRel.error) {
+            dispatch(toast.push.error({ message: secondaryRel.error }))
+            setLoading('')
+            return
+        }
+
+        const relative_contacts = [primaryRel.entry, secondaryRel.entry].filter(Boolean)
+
         ttCv2Axios.post('/worker/new-account', {
             ...form,
-            ...(relativeName || relative.number ? { relative_contact: { ...relative, name: relativeName } } : {})
+            app_access_enabled: form.app_access_enabled !== false,
+            ...(relative_contacts.length ? { relative_contacts } : {}),
+            ...(primaryRel.entry ? { relative_contact: primaryRel.entry } : {})
         }).then(() => {
             dispatch(toast.push.success({ message: 'New account created' }))
             navigate('/admin/staff-list')
@@ -129,12 +190,65 @@ const AddStaff = ({ setPageHead }) => {
                             label='Official number' onlyCountries={['in']} isRequired={false} />
                     </div>
 
-                    <div className="section-title-div"><h3>Relative contact</h3></div>
+                    <div className="section-title-div">
+                        <h3>Relative contacts</h3>
+                        <p className='smallTD1' style={{ margin: '6px 0 0' }}>
+                            Relative mobile numbers are not used for verification. Any country code and number can be entered.
+                        </p>
+                    </div>
+                    <div className="relative-subheading"><h4>Primary relative</h4></div>
                     <div className="sections">
-                        <NormalInput name="relative_name" label="Relative’s name" value={form.relative_name || ''}
-                            onChangeFun={handleChange} maxLength={100} isRequired={false} />
-                        <MobileInput name="relative_number" label="Relative’s mobile number" value={form.relative_number?.number
-                            ? form.relative_number.country_code + form.relative_number.number : ''}
+                        <NormalInput name="primary_relative_name" id="primary_relative_name" label="Full name"
+                            value={form.primary_relative_name || ''} onChangeFun={handleChange} maxLength={100} isRequired={false} />
+                        <div className='input-model-div select-input'>
+                            <div>
+                                <select value={form.primary_relative_relationship || ''} name="primary_relative_relationship"
+                                    id="primary_relative_relationship" onChange={handleChange}>
+                                    <option value="">Select...</option>
+                                    {primary_relative_relationships.map((option) => (
+                                        <option key={option} value={option}>{option}</option>
+                                    ))}
+                                </select>
+                                <label htmlFor="primary_relative_relationship">Relationship</label>
+                            </div>
+                        </div>
+                        {form.primary_relative_relationship === 'Other' && (
+                            <NormalInput name="primary_relative_relationship_other" id="primary_relative_relationship_other"
+                                label="Specify relationship" value={form.primary_relative_relationship_other || ''}
+                                onChangeFun={handleChange} maxLength={50} isRequired={false} />
+                        )}
+                        <MobileInput name="primary_relative_number" label="Mobile number"
+                            value={form.primary_relative_number?.number
+                                ? String(form.primary_relative_number.country_code || '91').replace(/^\++/, '') + form.primary_relative_number.number
+                                : ''}
+                            onChangeFun={handleMobileNumber} isRequired={false} enableSearch />
+                    </div>
+
+                    <div className="relative-subheading"><h4>Secondary contact (optional)</h4></div>
+                    <div className="sections">
+                        <NormalInput name="secondary_relative_name" id="secondary_relative_name" label="Full name"
+                            value={form.secondary_relative_name || ''} onChangeFun={handleChange} maxLength={100} isRequired={false} />
+                        <div className='input-model-div select-input'>
+                            <div>
+                                <select value={form.secondary_relative_relationship || ''} name="secondary_relative_relationship"
+                                    id="secondary_relative_relationship" onChange={handleChange}>
+                                    <option value="">Select...</option>
+                                    {secondary_relative_relationships.map((option) => (
+                                        <option key={option} value={option}>{option}</option>
+                                    ))}
+                                </select>
+                                <label htmlFor="secondary_relative_relationship">Relationship</label>
+                            </div>
+                        </div>
+                        {form.secondary_relative_relationship === 'Other' && (
+                            <NormalInput name="secondary_relative_relationship_other" id="secondary_relative_relationship_other"
+                                label="Specify relationship" value={form.secondary_relative_relationship_other || ''}
+                                onChangeFun={handleChange} maxLength={50} isRequired={false} />
+                        )}
+                        <MobileInput name="secondary_relative_number" label="Mobile number"
+                            value={form.secondary_relative_number?.number
+                                ? String(form.secondary_relative_number.country_code || '91').replace(/^\++/, '') + form.secondary_relative_number.number
+                                : ''}
                             onChangeFun={handleMobileNumber} isRequired={false} enableSearch />
                     </div>
 
@@ -156,6 +270,26 @@ const AddStaff = ({ setPageHead }) => {
                             firstOption={{ option: 'Select...', value: '' }} />
                         <SelectInput name='e_type' id={'e_type'} values={eType} onChangeFun={handleChange} label='Employment type'
                             firstOption={{ option: 'Select...', value: '' }} />
+                    </div>
+
+                    <div className="section-title-div">
+                        <h3>App & Software Access</h3>
+                    </div>
+                    <div className="sections">
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                            <input
+                                type="checkbox"
+                                name="app_access_enabled"
+                                checked={form.app_access_enabled !== false}
+                                onChange={(e) => setForm({ ...form, app_access_enabled: e.target.checked })}
+                            />
+                            <span>Allow app / software login (turn off for non-app staff)</span>
+                        </label>
+                        <p className='smallTD1' style={{ gridColumn: '1 / -1', margin: 0 }}>
+                            {form.app_access_enabled === false
+                                ? 'No OTP will be sent. This primary phone number remains reserved so no other staff account can use it.'
+                                : 'The staff member activates their account using an OTP when they try to sign in.'}
+                        </p>
                     </div>
 
                     <div className="actions">

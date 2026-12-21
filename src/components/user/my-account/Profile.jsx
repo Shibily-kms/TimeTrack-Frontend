@@ -225,7 +225,7 @@ const Profile = () => {
                     </div>
 
                     <StaffMobileNumbers data={userData} actionFor={renderPhoneVerification} />
-                    <StaffRelativeContact contact={userData.relative_contact} />
+                    <StaffRelativeContact contacts={userData.relative_contacts} contact={userData.relative_contact} />
                     <div className="listCard2-div">
                         <div className="listCard2-head-div"><h3>Email address</h3></div>
                         <div className="listCard2-listing">

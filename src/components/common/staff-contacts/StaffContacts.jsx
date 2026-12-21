@@ -40,19 +40,59 @@ export function StaffMobileNumbers({ data, actionFor }) {
     )
 }
 
-export function StaffRelativeContact({ contact, action }) {
+export const relativeSlots = [
+    ['primary', 'Primary relative'],
+    ['secondary', 'Secondary contact']
+]
+
+export function getRelativeContactsMap(contacts, legacyContact) {
+    const map = {}
+    if (Array.isArray(contacts)) {
+        contacts.forEach((item) => {
+            if (item && (item.name || item.number)) {
+                const key = item.type === 'secondary' ? 'secondary' : 'primary'
+                if (!map[key]) {
+                    map[key] = item
+                } else if (!map.secondary) {
+                    map.secondary = item
+                }
+            }
+        })
+    }
+    if (!map.primary && legacyContact && (legacyContact.name || legacyContact.number)) {
+        map.primary = { ...legacyContact, type: 'primary' }
+    }
+    return map
+}
+
+export function StaffRelativeContact({ contacts, contact, action, actionFor }) {
+    const relativeMap = getRelativeContactsMap(contacts, contact)
     return (
         <section className="staff-contact-section" id="relative_contact">
             <div className="staff-contact-heading">
-                <h3>Relative contact</h3>
+                <h3>Relative contacts</h3>
                 {action}
             </div>
-            {contact?.name ? (
-                <dl className="staff-relative-details">
-                    <div><dt>Name</dt><dd>{contact.name}</dd></div>
-                    <div><dt>Mobile number</dt><dd>{formatStaffPhone(contact)}</dd></div>
-                </dl>
-            ) : <p>No relative contact added</p>}
+            <div className="staff-phone-grid">
+                {relativeSlots.map(([type, label]) => {
+                    const entry = relativeMap[type]
+                    return (
+                        <div key={type} className="staff-contact-item">
+                            <h4>{label}</h4>
+                            {entry ? (
+                                <dl className="staff-relative-item-details">
+                                    <div><dt>Full name</dt><dd>{entry.name || 'Not set'}</dd></div>
+                                    <div><dt>Relationship</dt><dd>{entry.relationship || 'Not set'}</dd></div>
+                                    <div><dt>Mobile number</dt><dd>{formatStaffPhone(entry)}</dd></div>
+                                </dl>
+                            ) : (
+                                <p className="staff-contact-empty">Not added</p>
+                            )}
+                            {actionFor?.(type, label, entry)}
+                        </div>
+                    )
+                })}
+            </div>
         </section>
     )
 }

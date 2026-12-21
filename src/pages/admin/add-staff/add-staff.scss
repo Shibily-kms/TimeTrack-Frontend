@@ -16,6 +16,17 @@
                 }
             }
 
+            .relative-subheading {
+                margin-bottom: 12px;
+                color: var(--text-c2);
+
+                h4 {
+                    margin: 0;
+                    font-size: 0.92rem;
+                    font-weight: 500;
+                }
+            }
+
             .sections {
                 display: grid;
                 grid-template-columns: 1fr 1fr 1fr;

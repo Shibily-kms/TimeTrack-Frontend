@@ -44,8 +44,16 @@
     overflow-wrap: anywhere;
 }
 
+.staff-relative-item-details {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    width: 100%;
+}
+
 .staff-contact-item h4,
-.staff-relative-details dt {
+.staff-relative-details dt,
+.staff-relative-item-details dt {
     color: var(--text-c2);
     font-size: 0.85rem;
     font-weight: 500;
@@ -54,4 +62,13 @@
 .staff-relative-details dd,
 .staff-contact-heading + p {
     margin-top: 5px;
+}
+
+.staff-relative-item-details dd {
+    margin-top: 2px;
+}
+
+.staff-contact-empty {
+    color: var(--text-c2);
+    font-size: 0.9rem;
 }

@@ -34,10 +34,40 @@ const StaffProfile = ({ setPageHead }) => {
   const [modal, setModal] = useState({ status: false })
   const [todo, setTodo] = useState([])
   const [updatingAccess, setUpdatingAccess] = useState(false)
+  const [updatingAppAccess, setUpdatingAppAccess] = useState(false)
   const { user } = useSelector((state) => state.userAuth)
   const blocked = data?.auth_status === 'SUSPENDED'
+  const appAccessEnabled = data?.app_access_enabled !== false
   const canChangeAccess = !data?.delete && ['ACTIVE', 'PENDING', 'SUSPENDED'].includes(data?.auth_status) &&
     user?.allowed_origins?.includes('ttcr_stfAcc_write')
+
+  const toggleAppAccess = async () => {
+    const nextEnabled = !appAccessEnabled
+    const message = nextEnabled
+      ? 'Enable app access for this staff member? No OTP will be sent automatically — the staff member will request an OTP when activating their account.'
+      : 'Disable app access for this staff member and sign them out? Their primary phone number will remain reserved.'
+    if (updatingAppAccess || !window.confirm(message)) return
+    setUpdatingAppAccess(true)
+    try {
+      const response = await ttCv2Axios.put(`/worker/account/${staff_id}/app-access`, {
+        app_access_enabled: nextEnabled,
+      })
+      setData((previous) => ({
+        ...previous,
+        auth_status: response.data.auth_status,
+        app_access_enabled: response.data.app_access_enabled,
+      }))
+      dispatch(toast.push.success({
+        message: response.data.needs_activation
+          ? 'App access enabled. Staff member can now request an OTP to activate.'
+          : response.message,
+      }))
+    } catch (error) {
+      dispatch(toast.push.error({ message: error.message }))
+    } finally {
+      setUpdatingAppAccess(false)
+    }
+  }
 
   const toggleAccess = async () => {
     const message = blocked
@@ -58,15 +88,15 @@ const StaffProfile = ({ setPageHead }) => {
 
   const canEditProfile = !data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write')
 
-  const openContactEditor = (field, label, contact) => {
+  const openContactEditor = (field, label, contact, relativeType = 'primary') => {
     const onSave = (changes) => {
       setData((previous) => ({ ...previous, ...changes }))
       setModal({ status: false })
     }
     const content = field === 'primary_number'
       ? <UpdatePrimaryMobile staffId={staff_id} currentPrimary={contact} setData={setData} setModal={setModal} />
-      : <EditStaffContact staffId={staff_id} field={field} label={label} contact={contact} onSave={onSave} />
-    setModal({ status: true, title: (contact?.number ? 'Update ' : 'Add ') + label.toLowerCase(), content })
+      : <EditStaffContact staffId={staff_id} field={field} label={label} contact={contact} relativeType={relativeType} onSave={onSave} />
+    setModal({ status: true, title: (contact?.number || contact?.name ? 'Update ' : 'Add ') + label.toLowerCase(), content })
   }
 
   const openWorkModal = (data) => {
@@ -159,9 +189,10 @@ const StaffProfile = ({ setPageHead }) => {
             <StaffMobileNumbers data={data} actionFor={(field, label, contact) => canEditProfile &&
               <SingleButton type="button" name={contact?.number ? 'Change number' : 'Add number'} classNames="sm btn-tertiary"
                 onClick={() => openContactEditor(field, label, contact)} />} />
-            <StaffRelativeContact contact={data.relative_contact} action={canEditProfile &&
-              <SingleButton type="button" name={data.relative_contact?.name ? 'Update relative' : 'Add relative'}
-                classNames="sm btn-primary" onClick={() => openContactEditor('relative_contact', 'Relative contact', data.relative_contact)} />} />
+            <StaffRelativeContact contacts={data.relative_contacts} contact={data.relative_contact}
+              actionFor={(type, label, entry) => canEditProfile &&
+                <SingleButton type="button" name={entry ? 'Update ' + label.toLowerCase() : 'Add ' + label.toLowerCase()}
+                  classNames="sm btn-primary" onClick={() => openContactEditor('relative_contact', label, entry, type)} />} />
           </>
         )}
         {/* Professional */}
@@ -188,6 +219,24 @@ const StaffProfile = ({ setPageHead }) => {
                     className={blocked || data?.auth_status === 'DISABLED' ? 'error-fill' : 'success-not-fill'} />
                   {canChangeAccess && <SingleButton type="button" name={blocked ? 'Unblock account' : 'Block account'}
                     classNames={blocked ? 'sm btn-primary' : 'sm btn-danger'} onClick={toggleAccess} disabled={updatingAccess} />}
+                </span>
+              </div>
+              <div className="list-item-div">
+                <span><p>App access</p></span>
+                <span>
+                  <Badge
+                    text={appAccessEnabled ? 'Enabled' : 'Disabled (no app)'}
+                    className={appAccessEnabled ? 'success-not-fill' : 'error-fill'}
+                  />
+                  {canChangeAccess && (
+                    <SingleButton
+                      type="button"
+                      name={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
+                      classNames={appAccessEnabled ? 'sm btn-danger' : 'sm btn-primary'}
+                      onClick={toggleAppAccess}
+                      disabled={updatingAppAccess}
+                    />
+                  )}
                 </span>
               </div>
               {data?.delete && <>
