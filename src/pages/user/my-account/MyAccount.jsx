@@ -1,15 +1,28 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useLocation, useNavigate, Outlet } from 'react-router-dom'
 import './my-account.scss'
-import { getUserProfileImagePath } from '../../../assets/javascript/find-helpers';
+import { getDummyProfileImagePath, getUserProfileImagePath } from '../../../assets/javascript/find-helpers';
 import { useSelector } from 'react-redux'
+import Modal from '../../../components/common/modal/Modal'
+import ImagePreviewModal from '../../../components/common/modal/ImagePreviewModal'
 
 const MyAccount = ({ setPageHead }) => {
     const navigate = useNavigate()
     const { user } = useSelector((state) => state.userAuth)
-    const userProfileImage = getUserProfileImagePath(user?.last_name);
+    const [modal, setModal] = useState({ status: false })
+    const fullName = `${user?.first_name || ''} ${user?.last_name || ''}`.trim()
+    const userProfileImage = getUserProfileImagePath(user?.last_name || fullName, user?.profile_image, 'medium');
     const location = useLocation();
     const lastPath = location.pathname.split('/').filter(Boolean).pop();
+
+    const openFullPreview = () => {
+        setModal({
+            status: true,
+            title: fullName || 'Profile Photo',
+            width: '520px',
+            content: <ImagePreviewModal name={user?.last_name || fullName} profileImage={user?.profile_image} />
+        })
+    }
 
     useEffect(() => {
 
@@ -24,13 +37,20 @@ const MyAccount = ({ setPageHead }) => {
 
     return (
         <div className="my-account-div">
+            <Modal modal={modal} setModal={setModal} />
             <div className="profile-div">
                 <div className="image-section-div">
                     <div className="image-div">
-                        <img src={userProfileImage} alt="Profile" />
-                        {/* <div className="camera-icon">
-                            <TbCamera />
-                        </div> */}
+                        <img
+                            src={userProfileImage}
+                            alt="Profile"
+                            onClick={openFullPreview}
+                            title="Click to view full photo"
+                            style={{ cursor: 'pointer', objectFit: 'cover' }}
+                            onError={(e) => {
+                                e.currentTarget.src = getDummyProfileImagePath(user?.last_name || fullName)
+                            }}
+                        />
                     </div>
                 </div>
                 <div className="name-section">

@@ -1,20 +1,42 @@
-const getUserProfileImagePath = (last_name) => {
-    // Check if the user or user's last_name exists
-    const firstLetter = last_name?.charAt(0)?.toUpperCase();
+const getDummyProfileImagePath = (name) => {
+    const firstLetter = name?.charAt(0)?.toUpperCase();
 
     if (firstLetter) {
         try {
-            // Dynamically require the image based on the first letter
             return require(`../images/profile-tamp/${firstLetter}.png`);
         } catch (error) {
-            // If the specific image doesn't exist, fallback to the common image
             return require('../images/profile-tamp/common.png');
         }
-    } else {
-        // If user or last_name is not defined, or the first letter could not be determined
-        return require('../images/profile-tamp/common.png');
     }
-}
+    return require('../images/profile-tamp/common.png');
+};
+
+const getUserProfileImagePath = (name, profileImage = null, size = 'small') => {
+    if (profileImage) {
+        if (typeof profileImage === 'string' && profileImage.trim()) {
+            return profileImage.trim();
+        }
+        if (typeof profileImage === 'object') {
+            const fallbackOrder = [size, 'medium', 'small', 'full'];
+            for (const key of fallbackOrder) {
+                if (typeof profileImage[key] === 'string' && profileImage[key].trim()) {
+                    return profileImage[key].trim();
+                }
+            }
+        }
+    }
+
+    return getDummyProfileImagePath(name);
+};
+
+const hasCustomProfileImage = (profileImage) => {
+    if (!profileImage) return false;
+    if (typeof profileImage === 'string') return Boolean(profileImage.trim());
+    if (typeof profileImage === 'object') {
+        return Boolean(profileImage.small || profileImage.medium || profileImage.full);
+    }
+    return false;
+};
 
 const findAgeFromDate = (birthDateIso) => {
     const birthDate = new Date(birthDateIso);
@@ -28,14 +50,19 @@ const findAgeFromDate = (birthDateIso) => {
     }
 
     return age;
-}
-
+};
 
 const joinStringsFromArray = (arr) => {
     if (arr.length === 0) return "";
     if (arr.length === 1) return arr[0];
     if (arr.length === 2) return `${arr[0]} and ${arr[1]}`;
     return `${arr.slice(0, -1).join(", ")} and ${arr[arr.length - 1]}`;
-}
+};
 
-export { getUserProfileImagePath, findAgeFromDate, joinStringsFromArray }
+export {
+    getDummyProfileImagePath,
+    getUserProfileImagePath,
+    hasCustomProfileImage,
+    findAgeFromDate,
+    joinStringsFromArray,
+};

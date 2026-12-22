@@ -12,7 +12,7 @@ import { FaCheck, FaPlus, FaUsers } from "react-icons/fa6";
 import { IoMdSettings } from 'react-icons/io'
 import CommonUpdate from '../../../components/admin/common-update/CommonUpdate'
 import AlertBox from '../../../components/common/alert/AlertBox'
-import { joinStringsFromArray } from '../../../assets/javascript/find-helpers'
+import { getDummyProfileImagePath, getUserProfileImagePath, joinStringsFromArray } from '../../../assets/javascript/find-helpers'
 import TanStackTable from '../../../components/common/table/TanStackTable'
 
 
@@ -30,7 +30,36 @@ function AllStaffs({ setPageHead }) {
 
     const columns = [
         { header: 'Index', accessorKey: 'Index', enableHiding: false, enableSorting: false, },
-        { header: 'Full Name', accessorKey: 'Full Name', enableHiding: false, },
+        {
+            header: 'Full Name',
+            accessorKey: 'Full Name',
+            enableHiding: false,
+            cell: ({ row, getValue }) => {
+                const name = getValue() || '-'
+                const profileImage = row.original?.profile_image
+                const avatarSrc = getUserProfileImagePath(name, profileImage, 'small')
+                return (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <img
+                            src={avatarSrc}
+                            alt={name}
+                            onError={(e) => {
+                                e.currentTarget.src = getDummyProfileImagePath(name)
+                            }}
+                            style={{
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '50%',
+                                objectFit: 'cover',
+                                border: '1px solid var(--border-primary)',
+                                flexShrink: 0,
+                            }}
+                        />
+                        <span>{name}</span>
+                    </div>
+                )
+            }
+        },
         { header: 'SID', accessorKey: 'SID' },
         { header: 'Designation', accessorKey: 'Designation' },
         { header: 'Mobile No', accessorKey: 'Mobile No', enableHiding: false, },
@@ -48,6 +77,7 @@ function AllStaffs({ setPageHead }) {
             setData(response.data?.map((staff, index) => ({
                 Index: index + 1,
                 _id: staff?._id,
+                profile_image: staff?.profile_image || null,
                 'Full Name': `${staff?.full_name} ${staff?.pro_account ? '✪' : ''}` || '-',
                 SID: staff?.sid || '-',
                 Designation: staff?.designation?.designation || '-',
@@ -74,6 +104,7 @@ function AllStaffs({ setPageHead }) {
             setData(response.data?.map((staff, index) => ({
                 Index: index + 1,
                 _id: staff?._id,
+                profile_image: staff?.profile_image || null,
                 'Full Name': `${staff?.full_name} ${staff?.pro_account ? '✪' : ''}` || '-',
                 SID: staff?.sid || '-',
                 Designation: staff?.designation?.designation || '-',

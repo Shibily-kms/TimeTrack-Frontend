@@ -12,7 +12,7 @@ import { PiUserListBold, PiUserListFill } from "react-icons/pi";
 import { RiFileList3Line, RiFileList3Fill, RiShieldStarLine, RiShieldStarFill } from "react-icons/ri";
 import { IoPricetagsSharp, IoPricetagsOutline } from 'react-icons/io5'
 import { setAdminActivePage } from '../../../redux/features/user/systemSlice'
-import { getUserProfileImagePath } from '../../../assets/javascript/find-helpers'
+import { getDummyProfileImagePath, getUserProfileImagePath } from '../../../assets/javascript/find-helpers'
 import { ui_version } from '../../../assets/javascript/const-data'
 import { TbLayoutSidebarLeftCollapseFilled, TbLayoutSidebarLeftExpandFilled, TbRouteAltLeft, TbRouteAltRight } from 'react-icons/tb'
 import { IoMdLogOut } from 'react-icons/io'
@@ -23,7 +23,7 @@ function AdminPage({ pageHead, children }) {
     const dispatch = useDispatch()
     const { adminActivePage } = useSelector((state) => state.systemInfo)
     const { user } = useSelector((state) => state.userAuth)
-    const userProfileImage = getUserProfileImagePath(user?.first_name);
+    const userProfileImage = getUserProfileImagePath(user?.last_name || user?.first_name, user?.profile_image, 'small');
     const [navActive, setNavActive] = useState(false)
 
     const clickMenuItem = (url, page) => {
@@ -157,7 +157,14 @@ function AdminPage({ pageHead, children }) {
                     <div className="bottom-div">
                         <div className="profile-div">
                             <div className="image-div">
-                                <img src={userProfileImage || AllianceLogo} alt='profile' />
+                                <img
+                                    src={userProfileImage || AllianceLogo}
+                                    alt='profile'
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                    onError={(e) => {
+                                        e.currentTarget.src = getDummyProfileImagePath(user?.last_name || user?.first_name)
+                                    }}
+                                />
                             </div>
                             <div className="name-div">
                                 <h4>{user?.first_name} {user?.last_name}</h4>

@@ -8,7 +8,7 @@ import SingleButton from '../../../components/common/buttons/SingleButton'
 import { BiSolidCameraOff } from "react-icons/bi";
 import { GiCheckMark } from "react-icons/gi";
 import { MdClose } from "react-icons/md";
-import { getUserProfileImagePath } from '../../../assets/javascript/find-helpers';
+import { getDummyProfileImagePath, getUserProfileImagePath } from '../../../assets/javascript/find-helpers';
 import { convertIsoToAmPm } from '../../../assets/javascript/date-helper';
 import { ttSv2Axios } from '../../../config/axios';
 import { getPunchDetails } from '../../../redux/features/user/workdataSlice';
@@ -31,7 +31,7 @@ const Scanner = React.memo(() => {
     const [loading, setLoading] = useState('')
     const [outLink, setOutLink] = useState(false)
 
-    const userProfileImage = getUserProfileImagePath(user?.last_name);
+    const userProfileImage = getUserProfileImagePath(user?.last_name || user?.first_name, user?.profile_image, 'small');
     const videoConstraints = {
         width: { ideal: 1920 },  // Increase width for higher quality
         height: { ideal: 1080 }, // Increase height for higher quality
@@ -213,7 +213,14 @@ const Scanner = React.memo(() => {
                                 <div className="name-info-div">
                                     <div className="time-div">
                                         <div className="image-div">
-                                            <img src={userProfileImage} alt='Profile' />
+                                            <img
+                                                src={userProfileImage}
+                                                alt='Profile'
+                                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                                onError={(e) => {
+                                                    e.currentTarget.src = getDummyProfileImagePath(user?.last_name || user?.first_name)
+                                                }}
+                                            />
                                         </div>
                                         <p>{convertIsoToAmPm(time)}</p>
                                     </div>

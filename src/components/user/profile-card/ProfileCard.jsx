@@ -3,7 +3,7 @@ import './profile-card.scss';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { TimeBasedGreeting, YYYYMMDDFormat } from '../../../assets/javascript/date-helper';
-import { getUserProfileImagePath } from '../../../assets/javascript/find-helpers';
+import { getDummyProfileImagePath, getUserProfileImagePath } from '../../../assets/javascript/find-helpers';
 import { ui_version } from '../../../assets/javascript/const-data';
 import { RiShieldStarLine } from "react-icons/ri";
 import { TbSunrise, TbSun, TbSunset2, TbMoon, TbBriefcase, TbId } from "react-icons/tb";
@@ -14,7 +14,7 @@ const ProfileCard = () => {
     const { user } = useSelector((state) => state.userAuth);
     const { workDetails } = useSelector((state) => state.workData);
 
-    const userProfileImage = getUserProfileImagePath(user?.last_name);
+    const userProfileImage = getUserProfileImagePath(user?.last_name || user?.first_name, user?.profile_image, 'medium');
 
     // Live Work Status (Clocked In vs Clocked Out)
     const isTodayWork = workDetails?.date === YYYYMMDDFormat(new Date());
@@ -83,11 +83,7 @@ const ProfileCard = () => {
                             src={userProfileImage} 
                             alt={`${user?.first_name || 'User'} profile`} 
                             onError={(e) => {
-                                try {
-                                    e.currentTarget.src = require('../../../assets/images/profile-tamp/common.png');
-                                } catch {
-                                    // Fallback silence
-                                }
+                                e.currentTarget.src = getDummyProfileImagePath(user?.last_name || user?.first_name);
                             }}
                         />
                     </div>

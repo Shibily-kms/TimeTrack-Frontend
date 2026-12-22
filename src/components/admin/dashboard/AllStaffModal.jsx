@@ -30,6 +30,7 @@ const AllStaffModal = ({ setModal }) => {
               key={index}
               full_name={`${staff?.first_name} ${staff?.last_name}`}
               description={staff?.designation}
+              profile_image={staff?.profile_image}
               rightContent={<Badge text={staff?.status} className={
                 staff?.status === 'IN'
                   ? 'success-fill'

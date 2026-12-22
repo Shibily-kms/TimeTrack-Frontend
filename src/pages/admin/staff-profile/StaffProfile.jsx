@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import './staff-profile.scss'
 import { ttCv2Axios } from '../../../config/axios'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -15,15 +15,19 @@ import DeleteStaff from '../../../components/admin/models/DeleteStaff'
 import Modal from '../../../components/common/modal/Modal'
 import Badge from '../../../components/common/badge/Badge'
 import { FaCheckCircle } from "react-icons/fa";
-import { findAgeFromDate } from '../../../assets/javascript/find-helpers'
+import { findAgeFromDate, getDummyProfileImagePath, getUserProfileImagePath, hasCustomProfileImage } from '../../../assets/javascript/find-helpers'
 import { RiShieldStarLine } from 'react-icons/ri'
 import EditStaff from '../../../components/admin/edit-staff/EditStaff'
 import UpdatePrimaryMobile from '../../../components/admin/edit-staff/UpdatePrimaryMobile'
 import EditStaffContact from '../../../components/admin/edit-staff/EditStaffContact'
+import ProfileImageUploadModal from '../../../components/admin/edit-staff/ProfileImageUploadModal'
+import ImagePreviewModal from '../../../components/common/modal/ImagePreviewModal'
+import { setUser } from '../../../redux/features/user/authSlice'
 import { StaffMobileNumbers, StaffRelativeContact } from '../../../components/common/staff-contacts/StaffContacts'
 import { GrEdit } from 'react-icons/gr'
 import { FiSettings } from "react-icons/fi";
 import { GoTrash } from 'react-icons/go'
+import { TbCamera } from 'react-icons/tb'
 
 const StaffProfile = ({ setPageHead }) => {
   const dispatch = useDispatch()
@@ -86,7 +90,88 @@ const StaffProfile = ({ setPageHead }) => {
     }
   }
 
+  const profileFileInputRef = useRef(null)
+  const [removingImage, setRemovingImage] = useState(false)
   const canEditProfile = !data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write')
+  const staffFullName = `${data?.first_name || ''} ${data?.last_name || ''}`.trim()
+  const staffProfileImage = getUserProfileImagePath(data?.last_name || staffFullName, data?.profile_image, 'medium')
+
+  const handleProfileImageUpdated = (nextProfileImage) => {
+    setData((previous) => ({ ...previous, profile_image: nextProfileImage }))
+    if (String(user?.acc_id) === String(staff_id)) {
+      dispatch(setUser({ ...user, profile_image: nextProfileImage }))
+    }
+  }
+
+  const openFileChooser = () => {
+    profileFileInputRef.current?.click()
+  }
+
+  const handleProfileFileSelected = (event) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!acceptedTypes.includes(file.type)) {
+      dispatch(toast.push.error({ message: 'Please select a JPG, PNG, or WebP image.' }))
+      return
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      dispatch(toast.push.error({ message: 'Image size must be 10 MB or less.' }))
+      return
+    }
+
+    setModal({
+      status: true,
+      title: 'Adjust Profile Photo',
+      width: '440px',
+      content: (
+        <ProfileImageUploadModal
+          staffId={staff_id}
+          staffName={data?.last_name || staffFullName}
+          currentImage={data?.profile_image}
+          initialFile={file}
+          onUpdated={handleProfileImageUpdated}
+          setModal={setModal}
+        />
+      ),
+    })
+  }
+
+  const handleRemoveProfileImage = async () => {
+    if (removingImage || !window.confirm('Remove this staff member’s profile image?')) return
+    setRemovingImage(true)
+    try {
+      await ttCv2Axios.delete(`/worker/account/${staff_id}/profile-image`)
+      handleProfileImageUpdated(null)
+      dispatch(toast.push.success({ message: 'Profile image removed.' }))
+      setModal({ status: false })
+    } catch (error) {
+      dispatch(toast.push.error({ message: error?.message || 'Failed to remove profile image.' }))
+    } finally {
+      setRemovingImage(false)
+    }
+  }
+
+  const openFullImagePreview = () => {
+    setModal({
+      status: true,
+      title: staffFullName || 'Profile Photo',
+      width: '520px',
+      content: (
+        <ImagePreviewModal
+          name={data?.last_name || staffFullName}
+          profileImage={data?.profile_image}
+          canEdit={canEditProfile}
+          hasCustomImage={hasCustomProfileImage(data?.profile_image)}
+          onChooseImage={openFileChooser}
+          onRemoveImage={handleRemoveProfileImage}
+          removing={removingImage}
+        />
+      ),
+    })
+  }
 
   const openContactEditor = (field, label, contact, relativeType = 'primary') => {
     const onSave = (changes) => {
@@ -144,6 +229,41 @@ const StaffProfile = ({ setPageHead }) => {
           {loading
             ? <SpinWithMessage load={loading === 'fetch'} fullView />
             : <>
+              <div className="staff-avatar-header">
+                <input
+                  ref={profileFileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleProfileFileSelected}
+                  style={{ display: 'none' }}
+                />
+                <div className="avatar-wrapper">
+                  <img
+                    src={staffProfileImage}
+                    alt={staffFullName || 'Staff profile'}
+                    onClick={openFullImagePreview}
+                    title="Click to view full photo"
+                    onError={(e) => {
+                      e.currentTarget.src = getDummyProfileImagePath(data?.last_name || staffFullName)
+                    }}
+                  />
+                  {canEditProfile && (
+                    <button
+                      type="button"
+                      className="avatar-edit-btn"
+                      onClick={openFileChooser}
+                      title="Choose profile photo"
+                      aria-label="Choose profile photo"
+                    >
+                      <TbCamera />
+                    </button>
+                  )}
+                </div>
+                <div className="avatar-meta">
+                  <h4>{staffFullName}</h4>
+                  <p>{data?.designation || 'Staff'}</p>
+                </div>
+              </div>
               <div className="list-item-div">
                 <span><p>Full name</p></span>
                 <span><p>: {data?.first_name} {data?.last_name}</p>
