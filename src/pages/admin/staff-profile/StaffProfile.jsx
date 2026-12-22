@@ -27,7 +27,81 @@ import { StaffMobileNumbers, StaffRelativeContact } from '../../../components/co
 import { GrEdit } from 'react-icons/gr'
 import { FiSettings } from "react-icons/fi";
 import { GoTrash } from 'react-icons/go'
-import { TbCamera, TbLock, TbLockOpen, TbDeviceMobileOff, TbDeviceMobileCheck } from 'react-icons/tb'
+import { TbCamera, TbDeviceMobileOff, TbDeviceMobileCheck } from 'react-icons/tb'
+
+const APP_ACCESS_DISABLE_REASONS = [
+  'No app role',
+  'Temporary hold / Blocked',
+  'Security concern',
+  'Other',
+]
+
+const DisableAppAccessModal = ({ onCancel, onConfirm, submitting }) => {
+  const [selectedReason, setSelectedReason] = useState(APP_ACCESS_DISABLE_REASONS[0])
+  const [otherNote, setOtherNote] = useState('')
+
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    const finalReason =
+      selectedReason === 'Other' && otherNote.trim()
+        ? `Other: ${otherNote.trim()}`
+        : selectedReason
+    onConfirm(finalReason)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '14px' }}>
+      <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5 }}>
+        This will immediately sign the staff member out of all Alliance applications. Their primary phone number will remain reserved.
+      </p>
+      <label style={{ display: 'grid', gap: '6px', fontSize: '13px', fontWeight: 500 }}>
+        Reason
+        <select
+          value={selectedReason}
+          onChange={(e) => setSelectedReason(e.target.value)}
+          disabled={submitting}
+          required
+          style={{
+            width: '100%',
+            padding: '10px 12px',
+            borderRadius: '8px',
+            border: '1px solid #d0d5dd',
+            fontSize: '14px',
+            backgroundColor: '#fff',
+          }}
+        >
+          {APP_ACCESS_DISABLE_REASONS.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+        </select>
+      </label>
+      {selectedReason === 'Other' && (
+        <label style={{ display: 'grid', gap: '6px', fontSize: '13px', fontWeight: 500 }}>
+          Details (optional)
+          <input
+            type="text"
+            value={otherNote}
+            onChange={(e) => setOtherNote(e.target.value)}
+            maxLength={200}
+            placeholder="Enter reason details"
+            disabled={submitting}
+            style={{
+              width: '100%',
+              padding: '10px 12px',
+              borderRadius: '8px',
+              border: '1px solid #d0d5dd',
+              fontSize: '14px',
+            }}
+          />
+        </label>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+        <SingleButton type="button" name="Cancel" classNames="btn-tertiary" onClick={onCancel} disabled={submitting} />
+        <SingleButton type="submit" name="Disable app access" classNames="btn-danger" disabled={submitting} />
+      </div>
+    </form>
+  )
+}
 
 const StaffProfile = ({ setPageHead }) => {
   const dispatch = useDispatch()
@@ -37,35 +111,32 @@ const StaffProfile = ({ setPageHead }) => {
   const [loading, setLoading] = useState('fetch')
   const [modal, setModal] = useState({ status: false })
   const [todo, setTodo] = useState([])
-  const [updatingAccess, setUpdatingAccess] = useState(false)
   const [updatingAppAccess, setUpdatingAppAccess] = useState(false)
   const { user } = useSelector((state) => state.userAuth)
-  const blocked = data?.auth_status === 'SUSPENDED'
   const appAccessEnabled = data?.app_access_enabled !== false
-  const canChangeAccess = !data?.delete && ['ACTIVE', 'PENDING', 'SUSPENDED'].includes(data?.auth_status) &&
+  const canChangeAccess = !data?.delete && ['ACTIVE', 'PENDING'].includes(data?.auth_status) &&
     user?.allowed_origins?.includes('ttcr_stfAcc_write')
 
-  const toggleAppAccess = async () => {
-    const nextEnabled = !appAccessEnabled
-    const message = nextEnabled
-      ? 'Enable app access for this staff member? No OTP will be sent automatically — the staff member will request an OTP when activating their account.'
-      : 'Disable app access for this staff member and sign them out? Their primary phone number will remain reserved.'
-    if (updatingAppAccess || !window.confirm(message)) return
+  const updateAppAccess = async (nextEnabled, reason = null) => {
+    if (updatingAppAccess) return
     setUpdatingAppAccess(true)
     try {
       const response = await ttCv2Axios.put(`/worker/account/${staff_id}/app-access`, {
         app_access_enabled: nextEnabled,
+        ...(reason ? { reason } : {}),
       })
       setData((previous) => ({
         ...previous,
         auth_status: response.data.auth_status,
         app_access_enabled: response.data.app_access_enabled,
+        app_access_reason: response.data.app_access_reason || null,
       }))
       dispatch(toast.push.success({
         message: response.data.needs_activation
           ? 'App access enabled. Staff member can now request an OTP to activate.'
           : response.message,
       }))
+      setModal({ status: false })
     } catch (error) {
       dispatch(toast.push.error({ message: error.message }))
     } finally {
@@ -73,20 +144,26 @@ const StaffProfile = ({ setPageHead }) => {
     }
   }
 
-  const toggleAccess = async () => {
-    const message = blocked
-      ? 'Unblock this worker and allow sign-in again?'
-      : 'Block this worker and sign them out of Alliance applications?'
-    if (updatingAccess || !window.confirm(message)) return
-    setUpdatingAccess(true)
-    try {
-      const response = await ttCv2Axios.put(`/worker/account/${staff_id}/block`, { blocked: !blocked })
-      setData((previous) => ({ ...previous, auth_status: response.data.auth_status }))
-      dispatch(toast.push.success({ message: response.message }))
-    } catch (error) {
-      dispatch(toast.push.error({ message: error.message }))
-    } finally {
-      setUpdatingAccess(false)
+  const toggleAppAccess = () => {
+    if (updatingAppAccess) return
+    if (appAccessEnabled) {
+      setModal({
+        status: true,
+        title: 'Disable app access',
+        width: '460px',
+        content: (
+          <DisableAppAccessModal
+            submitting={updatingAppAccess}
+            onCancel={() => setModal({ status: false })}
+            onConfirm={(reason) => updateAppAccess(false, reason)}
+          />
+        ),
+      })
+      return
+    }
+    const message = 'Enable app access for this staff member? No OTP will be sent automatically — the staff member will request an OTP when activating their account.'
+    if (window.confirm(message)) {
+      updateAppAccess(true, null)
     }
   }
 
@@ -334,19 +411,19 @@ const StaffProfile = ({ setPageHead }) => {
               <div className="list-item-div">
                 <span><p>Alliance account</p></span>
                 <span>
-                  <Badge text={blocked ? 'Blocked' : ({
+                  <Badge text={({
                     ACTIVE: 'Active', PENDING: 'Pending activation', DISABLED: 'Disabled'
                   }[data?.auth_status] || 'Unavailable')}
-                    className={blocked || data?.auth_status === 'DISABLED' ? 'error-fill' : 'success-not-fill'} />
-                  {canChangeAccess && <SingleButton type="button" name={blocked ? 'Unblock account' : 'Block account'}
-                    classNames={blocked ? 'sm btn-primary' : 'sm btn-danger'} onClick={toggleAccess} disabled={updatingAccess} />}
+                    className={data?.auth_status === 'DISABLED' ? 'error-fill' : 'success-not-fill'} />
                 </span>
               </div>
               <div className="list-item-div">
                 <span><p>App access</p></span>
                 <span>
                   <Badge
-                    text={appAccessEnabled ? 'Enabled' : 'Disabled (no app)'}
+                    text={appAccessEnabled
+                      ? 'Enabled'
+                      : (data?.app_access_reason ? `Disabled (${data.app_access_reason})` : 'Disabled')}
                     className={appAccessEnabled ? 'success-not-fill' : 'error-fill'}
                   />
                   {canChangeAccess && (
@@ -454,14 +531,6 @@ const StaffProfile = ({ setPageHead }) => {
                 {!data?.delete && <SingleButton stIcon={<FiSettings />} classNames={'btn-tertiary icon-only'} style={{ width: '100%' }}
                   onClick={() => navigate(`/admin/staff-list/${staff_id}/settings`)} />}
                 {canChangeAccess && <SingleButton
-                  title={blocked ? 'Unblock account' : 'Block account'}
-                  stIcon={blocked ? <TbLockOpen /> : <TbLock />}
-                  classNames={blocked ? 'btn-primary icon-only' : 'btn-danger icon-only'}
-                  style={{ width: '100%' }}
-                  onClick={toggleAccess}
-                  disabled={updatingAccess}
-                />}
-                {canChangeAccess && <SingleButton
                   title={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
                   stIcon={appAccessEnabled ? <TbDeviceMobileOff /> : <TbDeviceMobileCheck />}
                   classNames={appAccessEnabled ? 'btn-danger icon-only' : 'btn-primary icon-only'}
@@ -484,13 +553,6 @@ const StaffProfile = ({ setPageHead }) => {
                 })} />
                 <SingleButton name={'Settings'} classNames={'btn-tertiary'} style={{ width: '100%' }}
                   onClick={() => navigate(`/admin/staff-list/${staff_id}/settings`)} />
-                {canChangeAccess && <SingleButton
-                  name={blocked ? 'Unblock account' : 'Block account'}
-                  classNames={blocked ? 'btn-primary' : 'btn-danger'}
-                  style={{ width: '100%' }}
-                  onClick={toggleAccess}
-                  disabled={updatingAccess}
-                />}
                 {canChangeAccess && <SingleButton
                   name={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
                   classNames={appAccessEnabled ? 'btn-danger' : 'btn-primary'}
