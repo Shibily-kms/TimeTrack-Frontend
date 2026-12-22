@@ -22,7 +22,7 @@ import { useNavigate } from 'react-router-dom';
 const AddStaff = ({ setPageHead }) => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
-    const [form, setForm] = useState({ app_access_enabled: true })
+    const [form, setForm] = useState({})
     const [designations, setDesignations] = useState([])
     const [workMode, setWorkMode] = useState([])
     const [eType, setETypes] = useState([])
@@ -127,7 +127,6 @@ const AddStaff = ({ setPageHead }) => {
 
         ttCv2Axios.post('/worker/new-account', {
             ...form,
-            app_access_enabled: form.app_access_enabled !== false,
             ...(relative_contacts.length ? { relative_contacts } : {}),
             ...(primaryRel.entry ? { relative_contact: primaryRel.entry } : {})
         }).then(() => {
@@ -271,29 +270,13 @@ const AddStaff = ({ setPageHead }) => {
                             firstOption={{ option: 'Select...', value: '' }} />
                     </div>
 
-                    <div className="section-title-div">
-                        <h3>App & Software Access</h3>
-                    </div>
-                    <div className="sections">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
-                            <input
-                                type="checkbox"
-                                name="app_access_enabled"
-                                checked={form.app_access_enabled !== false}
-                                onChange={(e) => setForm({ ...form, app_access_enabled: e.target.checked })}
-                            />
-                            <span>Allow app / software login (turn off for non-app staff)</span>
-                        </label>
-                        <p className='smallTD1' style={{ gridColumn: '1 / -1', margin: 0 }}>
-                            {form.app_access_enabled === false
-                                ? 'No OTP will be sent. This primary phone number remains reserved so no other staff account can use it.'
-                                : 'The staff member activates their account using an OTP when they try to sign in.'}
-                        </p>
-                    </div>
-
                     <div className="actions">
                         <SingleButton name={'Create Account'} classNames={'xl btn-tertiary'} type={'submit'} loading={loading === 'submit'} />
                     </div>
+
+                    <p className='smallTD1'>
+                        App access starts disabled by default for all newly created staff accounts. Once HR completes 100% of the staff profile verification, app access can be enabled from the staff profile page.
+                    </p>
 
                     <p className='smallTD1'>
                         The Staff Creation Form, managed by HR, collects essential information, including personal details, work-related data,

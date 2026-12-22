@@ -22,7 +22,7 @@ import {
     relativeSlots,
     getRelativeContactsMap
 } from '../../common/staff-contacts/StaffContacts';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import ProfileStatusSemi from '../profile-status/ProfileStatusSemi';
 import { convertAmount } from '../../../assets/javascript/formate-helper';
 
@@ -31,8 +31,18 @@ const Profile = () => {
     const [userData, setUserData] = useState({})
     const dispatch = useDispatch()
     const navigate = useNavigate()
+    const location = useLocation()
     const { user } = useSelector((state) => state.userAuth)
     const [modal, setModal] = useState({ status: false })
+
+    useEffect(() => {
+        if (loading || !location.hash) return
+        const targetId = location.hash.replace('#', '')
+        const element = document.getElementById(targetId)
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+    }, [loading, location.hash])
 
     useEffect(() => {
         setLoading('fetch')

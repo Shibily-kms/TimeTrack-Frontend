@@ -27,7 +27,7 @@ import { StaffMobileNumbers, StaffRelativeContact } from '../../../components/co
 import { GrEdit } from 'react-icons/gr'
 import { FiSettings } from "react-icons/fi";
 import { GoTrash } from 'react-icons/go'
-import { TbCamera, TbDeviceMobileOff, TbDeviceMobileCheck } from 'react-icons/tb'
+import { TbDeviceMobileOff, TbDeviceMobileCheck, TbRosetteDiscountCheckFilled, TbAlertTriangle } from 'react-icons/tb'
 
 const APP_ACCESS_DISABLE_REASONS = [
   'No app role',
@@ -114,8 +114,11 @@ const StaffProfile = ({ setPageHead }) => {
   const [updatingAppAccess, setUpdatingAppAccess] = useState(false)
   const { user } = useSelector((state) => state.userAuth)
   const appAccessEnabled = data?.app_access_enabled !== false
+  const profileCompletion = Math.min(100, Math.max(0, Number(data?.profile_status) || 0))
+  const isProfileComplete = profileCompletion >= 100
   const canChangeAccess = !data?.delete && ['ACTIVE', 'PENDING'].includes(data?.auth_status) &&
     user?.allowed_origins?.includes('ttcr_stfAcc_write')
+  const canEnableAppAccess = appAccessEnabled || isProfileComplete
 
   const updateAppAccess = async (nextEnabled, reason = null) => {
     if (updatingAppAccess) return
@@ -146,6 +149,12 @@ const StaffProfile = ({ setPageHead }) => {
 
   const toggleAppAccess = () => {
     if (updatingAppAccess) return
+    if (!appAccessEnabled && !isProfileComplete) {
+      dispatch(toast.push.error({
+        message: `Complete 100% profile verification (${profileCompletion}% now) before enabling app access.`
+      }))
+      return
+    }
     if (appAccessEnabled) {
       setModal({
         status: true,
@@ -301,6 +310,24 @@ const StaffProfile = ({ setPageHead }) => {
     <div className="staff-profile-page-div">
       <Modal modal={modal} setModal={setModal} />
       <div className="section-one-div">
+        {!loading && !isProfileComplete && (
+          <div
+            className="verification-warning-banner"
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate(`/admin/staff-list/${staff_id}/verification`)}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate(`/admin/staff-list/${staff_id}/verification`)}
+          >
+            <div className="banner-left">
+              <TbAlertTriangle className="banner-icon" />
+              <div>
+                <strong>Profile verification incomplete — {profileCompletion}% completed</strong>
+                <p>Click to view missing details. App access can only be enabled at 100%.</p>
+              </div>
+            </div>
+            <span className="banner-cta">View checklist</span>
+          </div>
+        )}
         {/* Personal info */}
         <div className="list-details-div" id="title1">
           <h3>Personal Info</h3>
@@ -315,31 +342,79 @@ const StaffProfile = ({ setPageHead }) => {
                   onChange={handleProfileFileSelected}
                   style={{ display: 'none' }}
                 />
-                <div className="avatar-wrapper">
-                  <img
-                    src={staffProfileImage}
-                    alt={staffFullName || 'Staff profile'}
-                    onClick={openFullImagePreview}
-                    title="Click to view full photo"
-                    onError={(e) => {
-                      e.currentTarget.src = getDummyProfileImagePath(data?.last_name || staffFullName)
-                    }}
-                  />
-                  {canEditProfile && (
-                    <button
-                      type="button"
-                      className="avatar-edit-btn"
-                      onClick={openFileChooser}
-                      title="Choose profile photo"
-                      aria-label="Choose profile photo"
+                {(() => {
+                  const radius = 50
+                  const circumference = 2 * Math.PI * radius
+                  const strokeDashoffset = circumference - (profileCompletion / 100) * circumference
+                  const ringColor = isProfileComplete ? '#16a34a' : (profileCompletion >= 70 ? '#2563eb' : '#f59e0b')
+                  return (
+                    <div
+                      className={`avatar-wrapper avatar-ring-wrapper ${isProfileComplete ? 'verified' : 'incomplete'}`}
+                      onClick={openFullImagePreview}
+                      title="Click to view or update profile photo"
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && openFullImagePreview()}
                     >
-                      <TbCamera />
-                    </button>
-                  )}
-                </div>
+                      <svg className="avatar-progress-ring" viewBox="0 0 112 112" aria-hidden="true">
+                        <circle
+                          className="ring-track"
+                          cx="56"
+                          cy="56"
+                          r={radius}
+                          fill="none"
+                          strokeWidth="5"
+                        />
+                        <circle
+                          className="ring-progress"
+                          cx="56"
+                          cy="56"
+                          r={radius}
+                          fill="none"
+                          stroke={ringColor}
+                          strokeWidth="5"
+                          strokeLinecap="round"
+                          strokeDasharray={circumference}
+                          strokeDashoffset={strokeDashoffset}
+                          transform="rotate(-90 56 56)"
+                        />
+                      </svg>
+                      <img
+                        src={staffProfileImage}
+                        alt={staffFullName || 'Staff profile'}
+                        onError={(e) => {
+                          e.currentTarget.src = getDummyProfileImagePath(data?.last_name || staffFullName)
+                        }}
+                      />
+                      {isProfileComplete ? (
+                        <span className="avatar-verified-badge" title="Profile verified (100%)">
+                          <TbRosetteDiscountCheckFilled />
+                        </span>
+                      ) : (
+                        <span
+                          className="avatar-percent-badge"
+                          title={`Profile ${profileCompletion}% complete`}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            navigate(`/admin/staff-list/${staff_id}/verification`)
+                          }}
+                        >
+                          {profileCompletion}%
+                        </span>
+                      )}
+                    </div>
+                  )
+                })()}
                 <div className="avatar-meta">
                   <h4>{staffFullName}</h4>
                   <p>{data?.designation || 'Staff'}</p>
+                  <button
+                    type="button"
+                    className={`avatar-status-link ${isProfileComplete ? 'complete' : 'pending'}`}
+                    onClick={() => navigate(`/admin/staff-list/${staff_id}/verification`)}
+                  >
+                    {isProfileComplete ? '100% Verified profile' : `${profileCompletion}% Complete — View missing items`}
+                  </button>
                 </div>
               </div>
               <div className="list-item-div">
@@ -432,7 +507,8 @@ const StaffProfile = ({ setPageHead }) => {
                       name={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
                       classNames={appAccessEnabled ? 'sm btn-danger' : 'sm btn-primary'}
                       onClick={toggleAppAccess}
-                      disabled={updatingAppAccess}
+                      disabled={updatingAppAccess || !canEnableAppAccess}
+                      title={!canEnableAppAccess ? `Complete 100% profile verification (${profileCompletion}%) first` : undefined}
                     />
                   )}
                 </span>
@@ -531,12 +607,12 @@ const StaffProfile = ({ setPageHead }) => {
                 {!data?.delete && <SingleButton stIcon={<FiSettings />} classNames={'btn-tertiary icon-only'} style={{ width: '100%' }}
                   onClick={() => navigate(`/admin/staff-list/${staff_id}/settings`)} />}
                 {canChangeAccess && <SingleButton
-                  title={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
+                  title={!canEnableAppAccess ? `Complete 100% profile verification (${profileCompletion}%) first` : (appAccessEnabled ? 'Disable app access' : 'Enable app access')}
                   stIcon={appAccessEnabled ? <TbDeviceMobileOff /> : <TbDeviceMobileCheck />}
                   classNames={appAccessEnabled ? 'btn-danger icon-only' : 'btn-primary icon-only'}
                   style={{ width: '100%' }}
                   onClick={toggleAppAccess}
-                  disabled={updatingAppAccess}
+                  disabled={updatingAppAccess || !canEnableAppAccess}
                 />}
                 {!data?.delete && <SingleButton stIcon={<GoTrash />} classNames={'btn-danger icon-only'} style={{ width: '100%' }}
                   onClick={() => setModal({
@@ -558,7 +634,8 @@ const StaffProfile = ({ setPageHead }) => {
                   classNames={appAccessEnabled ? 'btn-danger' : 'btn-primary'}
                   style={{ width: '100%' }}
                   onClick={toggleAppAccess}
-                  disabled={updatingAppAccess}
+                  disabled={updatingAppAccess || !canEnableAppAccess}
+                  title={!canEnableAppAccess ? `Complete 100% profile verification (${profileCompletion}%) first` : undefined}
                 />}
                 {!data?.delete && <SingleButton name={'Leave staff'} classNames={'btn-danger'} style={{ width: '100%' }}
                   onClick={() => setModal({

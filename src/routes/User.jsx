@@ -1,5 +1,5 @@
 import React, { useEffect, Suspense, lazy, useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { hasActiveMemoryToken } from '../assets/javascript/auth-helper'
 import { getPunchDetails } from '../redux/features/user/workdataSlice'
@@ -33,6 +33,14 @@ function User({ }) {
   const { internet } = useSelector((state) => state.systemInfo)
   const { user } = useSelector((state) => state.userAuth)
   const [pageHead, setPageHead] = useState({ title: null, desc: null })
+  const location = useLocation()
+  const needsPrimaryVerification = Boolean(
+    isAuthenticated &&
+    user?.phone_verification &&
+    user.phone_verification.primary_verified === false
+  )
+  const isAllowedWhileUnverified =
+    location.pathname.startsWith('/my-account/profile')
 
 
   useEffect(() => {
@@ -49,6 +57,9 @@ function User({ }) {
   return (
     <SinglePage pageHead={pageHead}>
       <Suspense fallback={<PageLoading />}>
+        {needsPrimaryVerification && !isAllowedWhileUnverified ? (
+          <Navigate to="/my-account/profile?page=more#contact_info" replace />
+        ) : (
         <Routes>
           {/* Home */}
           <Route path='/' element={<PrivateRoute element={<Home setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />
@@ -90,6 +101,7 @@ function User({ }) {
           {/* 404 Route */}
           <Route path='/*' element={<PrivateRoute element={<NotFound setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />
         </Routes>
+        )}
       </Suspense>
     </SinglePage>
   )

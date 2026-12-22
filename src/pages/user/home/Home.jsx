@@ -19,9 +19,8 @@ import Enquiry from '../../../assets/images/app-icons/SL Enquiry.jpg'
 import Install from '../../../assets/images/app-icons/SL Install.jpg'
 import SLController from '../../../assets/images/app-icons/SL Controller.jpg'
 import Warehouse from '../../../assets/images/app-icons/Warehouse.jpg'
-import ProfileStatusSemi from '../../../components/user/profile-status/ProfileStatusSemi';
 import Alliance from '../../../components/common/icon/Alliance';
-import { TbCarouselHorizontal, TbCheck } from 'react-icons/tb';
+import { TbAlertTriangle, TbChevronRight } from 'react-icons/tb';
 
 
 function Home({ setPageHead }) {
@@ -48,8 +47,38 @@ function Home({ setPageHead }) {
       </div>
       <div className="work-section">
         <WorkDetails />
-        
-        {user?.profile_status !== 100 && <ProfileStatusSemi />}
+
+        {user?.phone_verification && !user.phone_verification.all_verified && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate('/my-account/profile?page=more#contact_info')}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && navigate('/my-account/profile?page=more#contact_info')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '12px',
+              padding: '12px 16px',
+              marginTop: '12px',
+              borderRadius: '12px',
+              border: '1px solid #f59e0b',
+              background: 'rgba(245, 158, 11, 0.1)',
+              cursor: 'pointer',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <TbAlertTriangle style={{ fontSize: '20px', color: '#d97706', flexShrink: 0 }} />
+              <div style={{ fontSize: '13px', lineHeight: 1.4 }}>
+                <strong style={{ display: 'block' }}>Phone verification pending</strong>
+                <span>Some of your saved mobile numbers are not yet verified on SMS/WhatsApp.</span>
+              </div>
+            </div>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '13px', fontWeight: 600, color: '#b45309', whiteSpace: 'nowrap' }}>
+              Verify <TbChevronRight />
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="section-two-div">

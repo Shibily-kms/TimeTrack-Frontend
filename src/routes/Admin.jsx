@@ -11,6 +11,7 @@ const Dashboard = lazy(() => import('../pages/admin/dashboard/Dashboard'));
 const AllStaffs = lazy(() => import('../pages/admin/all-staffs/AllStaffs'))
 const AddStaff = lazy(() => import('../pages/admin/add-staff/AddStaff'))
 const StaffProfile = lazy(() => import('../pages/admin/staff-profile/StaffProfile'))
+const StaffVerificationDetails = lazy(() => import('../pages/admin/staff-verification/StaffVerificationDetails'))
 const StaffSettings = lazy(() => import('../pages/admin/staff-settings/StaffSettings'))
 const Designations = lazy(() => import('../pages/admin/designations/Designations'))
 const MonthlyReports = lazy(() => import('../pages/admin/work-report/WorkReport'))
@@ -55,6 +56,8 @@ function Admin() {
             <Route path='/staff-list' element={<PrivateRoute element={<AllStaffs setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
           {user?.allowed_origins?.some(access => ['ttcr_stfAcc_read', 'ttcr_stfAcc_write'].includes(access)) &&
             <Route path='/staff-list/:staff_id/profile' element={<PrivateRoute element={<StaffProfile setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
+          {user?.allowed_origins?.some(access => ['ttcr_stfAcc_read', 'ttcr_stfAcc_write'].includes(access)) &&
+            <Route path='/staff-list/:staff_id/verification' element={<PrivateRoute element={<StaffVerificationDetails setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
           {user?.allowed_origins?.includes('ttcr_stfAcc_write') &&
             <Route path='/staff-list/:staff_id/settings' element={<PrivateRoute element={<StaffSettings setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
           {user?.allowed_origins?.includes('ttcr_stfAcc_write') &&
