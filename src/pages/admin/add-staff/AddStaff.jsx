@@ -196,7 +196,7 @@ const AddStaff = ({ setPageHead }) => {
                             Relative mobile numbers are not used for verification. Any country code and number can be entered.
                         </p>
                     </div>
-                    <div className="relative-subheading"><h4>Primary relative</h4></div>
+                    <div className="relative-subheading"><h4>Relative 1</h4></div>
                     <div className="sections">
                         <NormalInput name="primary_relative_name" id="primary_relative_name" label="Full name"
                             value={form.primary_relative_name || ''} onChangeFun={handleChange} maxLength={100} isRequired={false} />
@@ -224,7 +224,7 @@ const AddStaff = ({ setPageHead }) => {
                             onChangeFun={handleMobileNumber} isRequired={false} enableSearch />
                     </div>
 
-                    <div className="relative-subheading"><h4>Secondary contact (optional)</h4></div>
+                    <div className="relative-subheading"><h4>Relative 2 (optional)</h4></div>
                     <div className="sections">
                         <NormalInput name="secondary_relative_name" id="secondary_relative_name" label="Full name"
                             value={form.secondary_relative_name || ''} onChangeFun={handleChange} maxLength={100} isRequired={false} />
@@ -258,7 +258,6 @@ const AddStaff = ({ setPageHead }) => {
                     <div className="sections">
                         <SelectInput name='designation' id={'designation'} values={designations} onChangeFun={handleChange} label='Designation'
                             firstOption={{ option: 'Select...', value: '' }} />
-                        <NormalInput name='sid' id={'sid'} value={form?.sid} onChangeFun={handleChange} label='Staff ID (SRL NO)' />
                         <NormalInput label='Monthly Salary' name='current_salary' type='number' id={'current_salary'} value={form?.current_salary}
                             min={'0'} onChangeFun={handleChange} />
                         <NormalInput label={`Working Days (${months[new Date().getMonth()]})`} name='current_working_days' type='number' id={'current_working_days'} value={form?.current_working_days}

@@ -127,13 +127,13 @@ function AdminPage({ pageHead, children }) {
                                     <span>Designation List</span>
                                 </div>}
 
-                            {/* Software Origins */}
-                            {/* {user?.allowed_origins?.some(access => ['ttcr_pro_read', 'ttcr_pro_write'].includes(access)) &&
+                            {/* App Origin Access */}
+                            {user?.allowed_origins?.includes('ttcr_stfAcc_write') &&
                                 <div className={adminActivePage === 'software-origins' ? "menu-item active-menu" : "menu-item"}
                                     onClick={() => clickMenuItem('/admin/software-origins', 'software-origins')}>
                                     {adminActivePage === 'software-origins' ? <TbRouteAltLeft /> : <TbRouteAltRight />}
-                                    <span>Software Origins</span>
-                                </div>} */}
+                                    <span>App Origin Access</span>
+                                </div>}
 
                             {/* Pro Accounts */}
                             {user?.allowed_origins?.includes('dvur_backup_read') &&

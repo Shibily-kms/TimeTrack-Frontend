@@ -7,7 +7,7 @@ import SpinWithMessage from '../../common/spinners/SpinWithMessage';
 import { findAgeFromDate } from '../../../assets/javascript/find-helpers';
 import {
     TbCalendarSmile, TbGenderBigender, TbCalendarPlus, TbClockPlay, TbArrowForwardUpDouble, TbCash,
-    TbSettingsAutomation
+    TbSettingsAutomation, TbPhone, TbUserHeart
 } from "react-icons/tb";
 import SingleButton from '../../common/buttons/SingleButton';
 import { getTimeFromSecond } from '../../../assets/javascript/date-helper';
@@ -16,7 +16,12 @@ import { MdOutlineAlternateEmail, MdOutlineNumbers } from "react-icons/md";
 import { PiDropBold } from "react-icons/pi";
 import Modal from '../../common/modal/Modal';
 import SingleContact from '../my-account-sub/SingleContact';
-import { StaffMobileNumbers, StaffRelativeContact } from '../../common/staff-contacts/StaffContacts';
+import {
+    staffMobileFields,
+    formatStaffPhone,
+    relativeSlots,
+    getRelativeContactsMap
+} from '../../common/staff-contacts/StaffContacts';
 import { useNavigate } from 'react-router-dom';
 import ProfileStatusSemi from '../profile-status/ProfileStatusSemi';
 import { convertAmount } from '../../../assets/javascript/formate-helper';
@@ -224,13 +229,102 @@ const Profile = () => {
                         </div>
                     </div>
 
-                    <StaffMobileNumbers data={userData} actionFor={renderPhoneVerification} />
-                    <StaffRelativeContact contacts={userData.relative_contacts} contact={userData.relative_contact} />
+                    {/* Mobile numbers */}
+                    <div className="listCard2-div" id='contact_info'>
+                        <div className="listCard2-head-div">
+                            <div className="title-section">
+                                <h3>Mobile numbers</h3>
+                                <p className='desc'>Your registered contact numbers</p>
+                            </div>
+                        </div>
+                        <div className="listCard2listing-div">
+                            {staffMobileFields.map(([field, label]) => {
+                                const contact = userData?.[field]
+                                return (
+                                    <div className="listCard2-listing" key={field}>
+                                        <div className="listing-icon">
+                                            <TbPhone />
+                                        </div>
+                                        <div className="listing-item">
+                                            <div className="listing-label">
+                                                <p>{label}</p>
+                                            </div>
+                                            <div className="listing-value listing-value-stack">
+                                                <p>{formatStaffPhone(contact)}</p>
+                                                {contact?.number && (
+                                                    <div className="staff-phone-status">
+                                                        <Badge text={contact.verified ? 'SMS verified' : 'SMS unverified'}
+                                                            className={contact.verified ? 'success-not-fill' : 'warning-not-fill'} />
+                                                        <Badge text={contact.wa_verified ? 'WhatsApp verified' : 'WhatsApp unverified'}
+                                                            className={contact.wa_verified ? 'success-not-fill' : 'warning-not-fill'} />
+                                                    </div>
+                                                )}
+                                                {renderPhoneVerification(field, label)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Emergency contact */}
+                    <div className="listCard2-div" id='relative_contact'>
+                        <div className="listCard2-head-div">
+                            <div className="title-section">
+                                <h3>Emergency contact</h3>
+                                <p className='desc'>Emergency contact details</p>
+                            </div>
+                        </div>
+                        <div className="listCard2listing-div">
+                            {(() => {
+                                const relativeMap = getRelativeContactsMap(userData.relative_contacts, userData.relative_contact)
+                                return relativeSlots.map(([type, label]) => {
+                                    const entry = relativeMap[type]
+                                    return (
+                                        <div className="listCard2-listing" key={type}>
+                                            <div className="listing-icon">
+                                                <TbUserHeart />
+                                            </div>
+                                            <div className="listing-item">
+                                                <div className="listing-label">
+                                                    <p>{label}</p>
+                                                </div>
+                                                <div className="listing-value listing-value-stack">
+                                                    {entry ? (
+                                                        <>
+                                                            <p>{entry.name || 'Not set'}</p>
+                                                            <span className="listing-subtext">Relation: {entry.relationship || 'Not set'}</span>
+                                                            <span className="listing-subtext">{formatStaffPhone(entry)}</span>
+                                                        </>
+                                                    ) : (
+                                                        <p className="listing-subtext">Not added</p>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            })()}
+                        </div>
+                    </div>
+
+                    {/* Email address */}
                     <div className="listCard2-div">
-                        <div className="listCard2-head-div"><h3>Email address</h3></div>
-                        <div className="listCard2-listing">
-                            <div className="listing-icon"><MdOutlineAlternateEmail /></div>
-                            <div className="listing-item"><p>{userData?.email_address?.mail || 'Not set'}</p></div>
+                        <div className="listCard2-head-div">
+                            <div className="title-section">
+                                <h3>Email address</h3>
+                            </div>
+                        </div>
+                        <div className="listCard2listing-div">
+                            <div className="listCard2-listing">
+                                <div className="listing-icon"><MdOutlineAlternateEmail /></div>
+                                <div className="listing-item">
+                                    <div className="listing-value">
+                                        <p>{userData?.email_address?.mail || 'Not set'}</p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     {/* Address */}

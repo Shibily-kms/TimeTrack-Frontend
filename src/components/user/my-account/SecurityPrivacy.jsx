@@ -53,6 +53,36 @@ const SecurityPrivacy = () => {
         setModal({ status: true, title, content })
     }
 
+    const maskMobileNumber = (value) => {
+        if (!value) return null
+        if (typeof value === 'object') {
+            const digits = String(value?.number || '').replace(/\D/g, '')
+            if (!digits) return null
+            const cc = String(value?.country_code || '91').replace(/^\++/, '')
+            const visible = digits.slice(-4)
+            const masked = '*'.repeat(Math.max(digits.length - 4, 4))
+            return `+${cc} ${masked}${visible}`
+        }
+        const raw = String(value).trim()
+        if (!raw) return null
+        if (raw.includes('*')) return raw
+        const digits = raw.replace(/\D/g, '')
+        if (digits.length <= 4) return raw
+        const hasPlus = raw.startsWith('+')
+        const visible = digits.slice(-4)
+        const ccLen = hasPlus && digits.length > 10 ? digits.length - 10 : 0
+        if (ccLen > 0) {
+            const cc = digits.slice(0, ccLen)
+            const localLen = digits.length - ccLen
+            return `+${cc} ${'*'.repeat(Math.max(localLen - 4, 4))}${visible}`
+        }
+        return `${'*'.repeat(Math.max(digits.length - 4, 4))}${visible}`
+    }
+
+    const otpMaskedNumber =
+        maskMobileNumber(userData?.central_registered_mobile) ||
+        maskMobileNumber(userData?.primary_number)
+
     return (
         <>
             <Modal modal={modal} setModal={setModal} />
@@ -99,7 +129,7 @@ const SecurityPrivacy = () => {
                                         <p>One-Time OTP (SMS & WhatsApp)</p>
                                     </div>
                                     <div className="listing-value">
-                                        <Badge text={'Enabled'} className={'success-not-fill'} />
+                                        <p>{otpMaskedNumber || 'Enabled'}</p>
                                     </div>
                                 </div>
                             </div>

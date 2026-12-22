@@ -22,15 +22,15 @@
 
             .status-pill {
                 &.active {
-                    background-color: rgba(16, 185, 129, 0.2);
+                    background-color: #17332a;
                     color: #34d399;
-                    border-color: rgba(16, 185, 129, 0.4);
+                    border-color: #1f5c47;
                 }
 
                 &.completed {
-                    background-color: rgba(255, 255, 255, 0.06);
+                    background-color: #282a33;
                     color: #94a3b8;
-                    border-color: rgba(255, 255, 255, 0.1);
+                    border-color: #363844;
 
                     .dot {
                         background-color: #94a3b8;
@@ -38,9 +38,9 @@
                 }
 
                 &.idle {
-                    background-color: rgba(255, 255, 255, 0.03);
+                    background-color: #24252e;
                     color: #64748b;
-                    border-color: rgba(255, 255, 255, 0.1);
+                    border-color: #363844;
 
                     .dot {
                         background-color: #64748b;
@@ -50,8 +50,8 @@
         }
 
         .quick-metrics-grid {
-            background-color: rgba(255, 255, 255, 0.03);
-            border-color: rgba(255, 255, 255, 0.06);
+            background-color: #25262e;
+            border-color: #32333e;
 
             .metric-box {
                 .metric-label {
@@ -155,11 +155,11 @@
             }
 
             .empty-attendance-box {
-                background-color: rgba(255, 255, 255, 0.02);
-                border-color: rgba(255, 255, 255, 0.08);
+                background-color: #25262e;
+                border-color: #363844;
 
                 .empty-icon-ring {
-                    background: linear-gradient(135deg, rgba(192, 32, 255, 0.15) 0%, rgba(16, 185, 129, 0.15) 100%);
+                    background: #2f233f;
                     color: #c020ff;
                 }
 
@@ -175,8 +175,8 @@
 
         .punch-actions-wrapper {
             .syncing-state-card {
-                background-color: rgba(255, 255, 255, 0.05);
-                border-color: rgba(255, 255, 255, 0.08);
+                background-color: #262730;
+                border-color: #363844;
                 color: #94a3b8;
             }
         }

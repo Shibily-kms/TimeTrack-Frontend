@@ -65,6 +65,17 @@
                         display: flex;
                         gap: 15px;
 
+                        &.listing-value-stack {
+                            flex-direction: column;
+                            align-items: flex-start;
+                            gap: 8px;
+                        }
+
+                        .listing-subtext {
+                            color: var(--text-c2);
+                            font-size: 13px;
+                        }
+
                         .link {
                             color: var(--text-c2);
                             font-size: 13px;
@@ -214,6 +225,11 @@
                                 font-size: 13px;
                             }
                         }
+                    }
+
+                    .listing-icon {
+                        flex-shrink: 0;
+                        width: 36px;
                     }
                 }
             }

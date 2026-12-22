@@ -20,6 +20,7 @@ const LeaveApp = lazy(() => import('../pages/admin/leave-app/LeaveApp'))
 const ProAccounts = lazy(() => import("../pages/admin/pro-accounts/ProAccounts"))
 const SoftwareOrigins = lazy(() => import('../pages/admin/software-origins/SoftwareOrigins'))
 const SingleOriginList = lazy(() => import('../pages/admin/software-origins/SingleOriginList'))
+const OriginSectionStaff = lazy(() => import('../pages/admin/software-origins/OriginSectionStaff'))
 
 function Admin() {
 
@@ -79,11 +80,12 @@ function Admin() {
           {user?.allowed_origins?.some(access => ['ttcr_pro_read', 'ttcr_pro_write'].includes(access)) &&
             <Route path='/designation-list' element={<PrivateRoute element={<Designations setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
 
-          {/* Software Origins */}
-          {/* {user?.allowed_origins?.includes('ttcr_stfAcc_write') && <>
+          {/* App Origin Access */}
+          {user?.allowed_origins?.includes('ttcr_stfAcc_write') && <>
             <Route path='/software-origins' element={<PrivateRoute element={<SoftwareOrigins setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />
             <Route path='/software-origins/:origin_id' element={<PrivateRoute element={<SingleOriginList setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />
-          </>} */}
+            <Route path='/software-origins/:origin_id/:section_id' element={<PrivateRoute element={<OriginSectionStaff setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />
+          </>}
 
           {/* Pro Accounts */}
           {user?.allowed_origins?.includes('dvur_backup_read') &&

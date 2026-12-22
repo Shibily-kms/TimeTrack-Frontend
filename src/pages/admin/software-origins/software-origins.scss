@@ -72,3 +72,135 @@
     }
 
 }
+
+.origin-sections-page-div {
+    margin-top: 20px;
+
+    .origin-section-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+
+        .origin-section-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            border: 1px solid var(--border-primary);
+            border-radius: 14px;
+            background: var(--background-primary);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+
+            &:hover {
+                border-color: var(--border-tertiary);
+                background: var(--background-c2);
+            }
+
+            .card-info {
+                flex: 1;
+                min-width: 0;
+
+                h3 {
+                    font-size: 16px;
+                    font-weight: 600;
+                    margin: 0 0 4px 0;
+                }
+
+                p {
+                    font-size: 13px;
+                    color: var(--text-c2);
+                    margin: 0 0 10px 0;
+                }
+
+                .access-types-row {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 6px;
+
+                    .access-type-tag {
+                        font-size: 11px;
+                        font-weight: 500;
+                        padding: 3px 9px;
+                        border-radius: 6px;
+                        background: var(--background-c2);
+                        color: var(--text-c1);
+                        border: 1px solid var(--border-primary);
+                    }
+                }
+            }
+
+            .card-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-shrink: 0;
+
+                .staff-count-badge {
+                    font-size: 12px;
+                    font-weight: 600;
+                    padding: 5px 12px;
+                    border-radius: 20px;
+                    background: var(--background-c2);
+                    color: var(--text-primary);
+                }
+
+                .card-arrow {
+                    font-size: 18px;
+                    color: var(--text-c2);
+                }
+            }
+        }
+    }
+}
+
+.single-origin-list-page-div {
+    .origin-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+
+        .origin-tabs {
+            display: flex;
+            gap: 8px;
+
+            .tab-btn {
+                padding: 8px 14px;
+                border-radius: 8px;
+                border: 1px solid var(--border-primary);
+                background: var(--background-primary);
+                color: var(--text-c2);
+                cursor: pointer;
+                font-size: 13px;
+                font-weight: 500;
+
+                &.active {
+                    background: var(--background-tertiary);
+                    border-color: var(--border-tertiary);
+                    color: #ffffff;
+                }
+            }
+        }
+    }
+
+    .origin-access-select {
+        min-width: 170px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border-primary);
+        background: var(--background-primary);
+        color: var(--text-primary);
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    }
+}

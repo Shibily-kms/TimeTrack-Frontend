@@ -14,7 +14,7 @@ const PREVIEW_SIZE = 260;
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const ProfileImageUploadModal = ({ staffId, staffName, currentImage, initialFile, onUpdated, setModal }) => {
+const ProfileImageUploadModal = ({ staffId, staffName, staffFullName, currentImage, initialFile, onUpdated, setModal }) => {
     const dispatch = useDispatch();
     const fileInputRef = useRef(null);
     const dragRef = useRef(null);
@@ -143,6 +143,7 @@ const ProfileImageUploadModal = ({ staffId, staffName, currentImage, initialFile
                 zoom,
                 offset,
                 previewSize: PREVIEW_SIZE,
+                watermarkName: staffFullName || staffName || '',
             });
 
             setStatusText('Preparing upload...');
@@ -150,7 +151,12 @@ const ProfileImageUploadModal = ({ staffId, staffName, currentImage, initialFile
                 content_type: contentType,
             });
             const uploads = presignRes?.data?.uploads;
-            if (!uploads?.small?.upload_url || !uploads?.medium?.upload_url || !uploads?.full?.upload_url) {
+            if (
+                !uploads?.small?.upload_url ||
+                !uploads?.medium?.upload_url ||
+                !uploads?.full?.upload_url ||
+                !uploads?.original?.upload_url
+            ) {
                 throw new Error('Invalid upload URL response from server');
             }
 
@@ -159,6 +165,7 @@ const ProfileImageUploadModal = ({ staffId, staffName, currentImage, initialFile
                 uploadToS3(uploads.small.upload_url, blobs.small, contentType),
                 uploadToS3(uploads.medium.upload_url, blobs.medium, contentType),
                 uploadToS3(uploads.full.upload_url, blobs.full, contentType),
+                uploadToS3(uploads.original.upload_url, blobs.original, contentType),
             ]);
 
             setStatusText('Saving...');
@@ -166,6 +173,7 @@ const ProfileImageUploadModal = ({ staffId, staffName, currentImage, initialFile
                 small: uploads.small.public_url,
                 medium: uploads.medium.public_url,
                 full: uploads.full.public_url,
+                original: uploads.original.public_url,
             });
 
             onUpdated(saveRes?.data?.profile_image || null);
@@ -241,7 +249,7 @@ const ProfileImageUploadModal = ({ staffId, staffName, currentImage, initialFile
                             />
                             <span>{Math.round(zoom * 100)}%</span>
                         </div>
-                        <p className="crop-hint">Drag to adjust position.</p>
+                        <p className="crop-hint">Drag to adjust position. Full photo gets your name (bottom-left) and logo &amp; timestamp (bottom-right).</p>
                     </>
                 ) : (
                     <p className="crop-hint">Choose a JPG, PNG, or WebP photo.</p>

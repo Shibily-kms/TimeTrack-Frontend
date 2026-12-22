@@ -41,8 +41,8 @@ export function StaffMobileNumbers({ data, actionFor }) {
 }
 
 export const relativeSlots = [
-    ['primary', 'Primary relative'],
-    ['secondary', 'Secondary contact']
+    ['primary', 'Relative 1'],
+    ['secondary', 'Relative 2']
 ]
 
 export function getRelativeContactsMap(contacts, legacyContact) {
@@ -70,7 +70,7 @@ export function StaffRelativeContact({ contacts, contact, action, actionFor }) {
     return (
         <section className="staff-contact-section" id="relative_contact">
             <div className="staff-contact-heading">
-                <h3>Relative contacts</h3>
+                <h3>Emergency contact</h3>
                 {action}
             </div>
             <div className="staff-phone-grid">

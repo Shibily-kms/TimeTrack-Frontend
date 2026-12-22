@@ -27,7 +27,7 @@ import { StaffMobileNumbers, StaffRelativeContact } from '../../../components/co
 import { GrEdit } from 'react-icons/gr'
 import { FiSettings } from "react-icons/fi";
 import { GoTrash } from 'react-icons/go'
-import { TbCamera } from 'react-icons/tb'
+import { TbCamera, TbLock, TbLockOpen, TbDeviceMobileOff, TbDeviceMobileCheck } from 'react-icons/tb'
 
 const StaffProfile = ({ setPageHead }) => {
   const dispatch = useDispatch()
@@ -130,6 +130,7 @@ const StaffProfile = ({ setPageHead }) => {
         <ProfileImageUploadModal
           staffId={staff_id}
           staffName={data?.last_name || staffFullName}
+          staffFullName={staffFullName}
           currentImage={data?.profile_image}
           initialFile={file}
           onUpdated={handleProfileImageUpdated}
@@ -435,7 +436,7 @@ const StaffProfile = ({ setPageHead }) => {
             <ul>
               <li onClick={() => scrollTo('title1')}>Personal Info</li>
               <li onClick={() => scrollTo('contact_info')}>Mobile Numbers</li>
-              <li onClick={() => scrollTo('relative_contact')}>Relative Contact</li>
+              <li onClick={() => scrollTo('relative_contact')}>Emergency Contact</li>
               <li onClick={() => scrollTo('title3')}>Professional Info</li>
               {loading !== 'fetch' && !data?.delete && user?.allowed_origins?.includes('ttcr_stfAcc_write') &&
                 <li onClick={() => scrollTo('title3')}>To Do List</li>}
@@ -452,6 +453,22 @@ const StaffProfile = ({ setPageHead }) => {
                 })} />
                 {!data?.delete && <SingleButton stIcon={<FiSettings />} classNames={'btn-tertiary icon-only'} style={{ width: '100%' }}
                   onClick={() => navigate(`/admin/staff-list/${staff_id}/settings`)} />}
+                {canChangeAccess && <SingleButton
+                  title={blocked ? 'Unblock account' : 'Block account'}
+                  stIcon={blocked ? <TbLockOpen /> : <TbLock />}
+                  classNames={blocked ? 'btn-primary icon-only' : 'btn-danger icon-only'}
+                  style={{ width: '100%' }}
+                  onClick={toggleAccess}
+                  disabled={updatingAccess}
+                />}
+                {canChangeAccess && <SingleButton
+                  title={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
+                  stIcon={appAccessEnabled ? <TbDeviceMobileOff /> : <TbDeviceMobileCheck />}
+                  classNames={appAccessEnabled ? 'btn-danger icon-only' : 'btn-primary icon-only'}
+                  style={{ width: '100%' }}
+                  onClick={toggleAppAccess}
+                  disabled={updatingAppAccess}
+                />}
                 {!data?.delete && <SingleButton stIcon={<GoTrash />} classNames={'btn-danger icon-only'} style={{ width: '100%' }}
                   onClick={() => setModal({
                     status: true, title: 'Delete Profile', content: <DeleteStaff deleteId={data?._id} setData={setData} setModal={setModal} />
@@ -467,6 +484,20 @@ const StaffProfile = ({ setPageHead }) => {
                 })} />
                 <SingleButton name={'Settings'} classNames={'btn-tertiary'} style={{ width: '100%' }}
                   onClick={() => navigate(`/admin/staff-list/${staff_id}/settings`)} />
+                {canChangeAccess && <SingleButton
+                  name={blocked ? 'Unblock account' : 'Block account'}
+                  classNames={blocked ? 'btn-primary' : 'btn-danger'}
+                  style={{ width: '100%' }}
+                  onClick={toggleAccess}
+                  disabled={updatingAccess}
+                />}
+                {canChangeAccess && <SingleButton
+                  name={appAccessEnabled ? 'Disable app access' : 'Enable app access'}
+                  classNames={appAccessEnabled ? 'btn-danger' : 'btn-primary'}
+                  style={{ width: '100%' }}
+                  onClick={toggleAppAccess}
+                  disabled={updatingAppAccess}
+                />}
                 {!data?.delete && <SingleButton name={'Leave staff'} classNames={'btn-danger'} style={{ width: '100%' }}
                   onClick={() => setModal({
                     status: true, title: 'Delete Profile', content: <DeleteStaff deleteId={data?._id} setData={setData} setModal={setModal} />

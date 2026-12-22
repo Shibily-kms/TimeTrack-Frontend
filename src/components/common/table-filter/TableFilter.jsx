@@ -24,10 +24,14 @@ function TableFilter({ children, srlNo, topRight }) {
         setPage(page + value)
     }
 
+    const toArray = (value) => (Array.isArray(value) ? value : value ? [value] : [])
+
     const doFilter = (searchKey) => {
         const regex = new RegExp(searchKey, 'i');
-        const filteredData = children?.props?.children?.[1]?.props?.children?.filter((item) => {
-            const check = item.props.children.filter((td) => regex.test(td.props.children))
+        const rows = toArray(children?.props?.children?.[1]?.props?.children)
+        const filteredData = rows.filter((item) => {
+            const cells = toArray(item?.props?.children)
+            const check = cells.filter((td) => regex.test(td?.props?.children))
             if (check[0]) {
                 return check
             }
@@ -45,7 +49,8 @@ function TableFilter({ children, srlNo, topRight }) {
     }
 
     useEffect(() => {
-        setTableBody(childrenBody?.slice(rowCount * (page - 1), rowCount * page))
+        const rows = toArray(childrenBody)
+        setTableBody(rows.slice(rowCount * (page - 1), rowCount * page))
     }, [rowCount, page, childrenBody])
 
 
@@ -53,7 +58,7 @@ function TableFilter({ children, srlNo, topRight }) {
         if (searchText) {
             doFilter(searchText)
         } else {
-            setChildrenBody(children?.props?.children?.[1]?.props?.children)
+            setChildrenBody(toArray(children?.props?.children?.[1]?.props?.children))
         }
 
         // eslint-disable-next-line 
@@ -86,7 +91,7 @@ function TableFilter({ children, srlNo, topRight }) {
                         {tableBody?.map((row, index) => (
                             <tr key={index} className={row?.props?.className}>
                                 {srlNo ? <td>{(rowCount * (page - 1)) + index + 1}</td> : ""}
-                                {row?.props?.children?.map((col) => {
+                                {toArray(row?.props?.children).map((col) => {
                                     return col;
                                 })}
                             </tr>

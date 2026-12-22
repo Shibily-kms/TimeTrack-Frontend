@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux'
 import { ttCv2Axios } from '../../../config/axios'
 import { toast } from '../../../redux/features/user/systemSlice'
 import MobileInput from '../../common/inputs/MobileInput'
-import NormalInput from '../../common/inputs/NormalInput'
 import SingleButton from '../../common/buttons/SingleButton'
 
 const normalizeCc = (cc) =>
@@ -19,7 +18,6 @@ function UpdatePrimaryMobile({ staffId, currentPrimary, setData, setModal }) {
         country_code: normalizeCc(currentPrimary?.country_code),
         number: currentPrimary?.number || ''
     })
-    const [reason, setReason] = useState('HR updated worker primary login mobile')
 
     const handleMobileChange = (mobData) => {
         setMobile({
@@ -42,8 +40,7 @@ function UpdatePrimaryMobile({ staffId, currentPrimary, setData, setModal }) {
         ttCv2Axios
             .put(`/worker/account/${staffId}/primary-mobile`, {
                 country_code: cleanCc,
-                mobile_number: cleanDigits,
-                reason
+                mobile_number: cleanDigits
             })
             .then((res) => {
                 const resPrimary = res?.data?.primary_number
@@ -94,14 +91,6 @@ function UpdatePrimaryMobile({ staffId, currentPrimary, setData, setModal }) {
                     value={`${normalizeCc(mobile?.country_code)}${mobile?.number || ''}`}
                     label='New Primary Login Mobile'
                     onlyCountries={['in']}
-                />
-                <NormalInput
-                    label='Reason for change'
-                    name='reason'
-                    id='primary_mobile_reason'
-                    value={reason}
-                    onChangeFun={(e) => setReason(e.target.value)}
-                    isRequired={false}
                 />
                 <SingleButton
                     type='submit'
