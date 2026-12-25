@@ -9,10 +9,10 @@ import {
 } from '../assets/javascript/auth-helper'
 
 export const baseUrl = 'http://localhost'
-const ttServer = (process.env.REACT_APP_API_TIMETRACK_SERVER || `${baseUrl}:8000`).replace(/\/$/, '')
-const cnServer = (process.env.REACT_APP_API_CONTROLNEX_SERVER || `${baseUrl}:8004`).replace(/\/$/, '')
-const slServer = (process.env.REACT_APP_API_SALES_SERVER || `${baseUrl}:8008`).replace(/\/$/, '')
-const vfServer = (process.env.REACT_APP_API_SERVICE_SERVER || `${baseUrl}:8009`).replace(/\/$/, '')
+const ttServer = (process.env.REACT_APP_API_TIMETRACK_SERVER).replace(/\/$/, '')
+const cnServer = (process.env.REACT_APP_API_CONTROLNEX_SERVER).replace(/\/$/, '')
+const slServer = (process.env.REACT_APP_API_SALES_SERVER).replace(/\/$/, '')
+const vfServer = (process.env.REACT_APP_API_SERVICE_SERVER).replace(/\/$/, '')
 
 const apiHeaders = { 'Content-Type': 'application/json' }
 
