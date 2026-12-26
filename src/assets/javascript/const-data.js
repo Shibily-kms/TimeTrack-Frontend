@@ -127,6 +127,17 @@ export const origins_head_list = [
                 ]
             },
             {
+                id: 'ttcr_notif',
+                title: 'Notifications',
+                description: 'Send push notifications and view notification history',
+                origins: [
+                    {
+                        key: 'ttcr_notif_write',
+                        name: 'Read and Write'
+                    },
+                ]
+            },
+            {
                 id: 'ttcr_pro',
                 title: 'Pro Control',
                 description: 'Designations, Pro Settings Access',

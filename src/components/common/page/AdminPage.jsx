@@ -10,7 +10,7 @@ import { LuIndianRupee, LuQrCode } from "react-icons/lu";
 import { FaIndianRupeeSign } from "react-icons/fa6";
 import { PiUserListBold, PiUserListFill } from "react-icons/pi";
 import { RiFileList3Line, RiFileList3Fill, RiShieldStarLine, RiShieldStarFill } from "react-icons/ri";
-import { IoPricetagsSharp, IoPricetagsOutline } from 'react-icons/io5'
+import { IoPricetagsSharp, IoPricetagsOutline, IoNotifications, IoNotificationsOutline } from 'react-icons/io5'
 import { setAdminActivePage } from '../../../redux/features/user/systemSlice'
 import { getDummyProfileImagePath, getUserProfileImagePath } from '../../../assets/javascript/find-helpers'
 import { ui_version } from '../../../assets/javascript/const-data'
@@ -117,6 +117,14 @@ function AdminPage({ pageHead, children }) {
                                     onClick={() => clickMenuItem('/admin/qr-generator', 'qr-generator')}>
                                     {adminActivePage === 'qr-generator' ? <LuQrCode /> : <LuQrCode />}
                                     <span>QR Generator</span>
+                                </div>}
+
+                            {/* Notifications (write-only origin) */}
+                            {user?.allowed_origins?.includes('ttcr_notif_write') &&
+                                <div className={adminActivePage === 'notifications' ? "menu-item active-menu" : "menu-item"}
+                                    onClick={() => clickMenuItem('/admin/notifications', 'notifications')}>
+                                    {adminActivePage === 'notifications' ? <IoNotifications /> : <IoNotificationsOutline />}
+                                    <span>Notifications</span>
                                 </div>}
 
                             {/* Designation */}

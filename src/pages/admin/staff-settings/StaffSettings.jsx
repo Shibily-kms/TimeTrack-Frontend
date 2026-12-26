@@ -72,6 +72,8 @@ const StaffSettings = ({ setPageHead }) => {
                 acc_id: response.data.acc_id,
                 punch_type: response.data.punch_type,
                 auto_punch_out: response.data.auto_punch_out,
+                shift_start_time: response.data.shift_start_time || '',
+                shift_end_time: response.data.shift_end_time || '',
                 allowed_origins: response.data.allowed_origins,
             })
             setPageHead({ title: `${response.data.first_name} ${response.data.last_name} / Settings` })
@@ -118,6 +120,30 @@ const StaffSettings = ({ setPageHead }) => {
                                     <input type="time" name="auto_punch_out" value={data?.auto_punch_out} onChange={handleChange} />
                                 </div>
                             </div>}
+                            <div className="item">
+                                <div className="label">
+                                    <p className='title'>Shift start time (optional)</p>
+                                    <p className='smallTD1'>Leave empty to disable punch-in reminder notifications.</p>
+                                </div>
+                                <div className="input" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <input type="time" name="shift_start_time" value={data?.shift_start_time || ''} onChange={handleChange} />
+                                    {data?.shift_start_time && (
+                                        <button type="button" onClick={() => { setDoSave(true); setData({ ...data, shift_start_time: '' }) }}>Clear</button>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="item">
+                                <div className="label">
+                                    <p className='title'>Shift end time (optional)</p>
+                                    <p className='smallTD1'>Leave empty to disable punch-out reminder notifications.</p>
+                                </div>
+                                <div className="input" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                    <input type="time" name="shift_end_time" value={data?.shift_end_time || ''} onChange={handleChange} />
+                                    {data?.shift_end_time && (
+                                        <button type="button" onClick={() => { setDoSave(true); setData({ ...data, shift_end_time: '' }) }}>Clear</button>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

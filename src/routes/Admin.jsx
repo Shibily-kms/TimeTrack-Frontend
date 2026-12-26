@@ -19,6 +19,7 @@ const WorkAnalyze = lazy(() => import('../pages/admin/staff-works/WorkAnalyze'))
 const QrGenerator = lazy(() => import('../pages/admin/qr-generator/QrGenerator'))
 const LeaveApp = lazy(() => import('../pages/admin/leave-app/LeaveApp'))
 const ProAccounts = lazy(() => import("../pages/admin/pro-accounts/ProAccounts"))
+const Notifications = lazy(() => import('../pages/admin/notifications/Notifications'))
 const SoftwareOrigins = lazy(() => import('../pages/admin/software-origins/SoftwareOrigins'))
 const SingleOriginList = lazy(() => import('../pages/admin/software-origins/SingleOriginList'))
 const OriginSectionStaff = lazy(() => import('../pages/admin/software-origins/OriginSectionStaff'))
@@ -78,6 +79,10 @@ function Admin() {
           {/* QR */}
           {user?.allowed_origins?.some(access => ['ttcr_qr_write'].includes(access)) &&
             <Route path='/qr-generator' element={<PrivateRoute element={<QrGenerator setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
+
+          {/* Notifications (write-only origin) */}
+          {user?.allowed_origins?.includes('ttcr_notif_write') &&
+            <Route path='/notifications' element={<PrivateRoute element={<Notifications setPageHead={setPageHead} />} isAuthenticated={isAuthenticated} />} />}
 
           {/* Designation */}
           {user?.allowed_origins?.some(access => ['ttcr_pro_read', 'ttcr_pro_write'].includes(access)) &&
