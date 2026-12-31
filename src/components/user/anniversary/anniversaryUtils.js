@@ -70,6 +70,21 @@ export function isNewYearPunchDay(date = new Date()) {
   );
 }
 
+export function readAnniversaryDismissed() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.sessionStorage.getItem(ANNIVERSARY_DISMISS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function isAnniversaryVisible(date = new Date()) {
+  const info = getAnniversaryInfo(date);
+  if (!info.isActive) return false;
+  return info.isPreview ? true : !readAnniversaryDismissed();
+}
+
 /**
  * Computes milliseconds until just after next local midnight so an already-open
  * tab automatically enables or disables the celebration on Jan 1 / Jan 4.
