@@ -20,6 +20,7 @@ import Install from '../../../assets/images/app-icons/SL Install.jpg'
 import SLController from '../../../assets/images/app-icons/SL Controller.jpg'
 import Warehouse from '../../../assets/images/app-icons/Warehouse.jpg'
 import Alliance from '../../../components/common/icon/Alliance';
+import AnniversaryCelebration from '../../../components/user/anniversary/AnniversaryCelebration';
 import { TbAlertTriangle, TbChevronRight } from 'react-icons/tb';
 
 
@@ -42,6 +43,7 @@ function Home({ setPageHead }) {
 
   return (
     <div className='home-page'>
+      <AnniversaryCelebration />
       <div className="profile-section">
         <ProfileCard />
       </div>

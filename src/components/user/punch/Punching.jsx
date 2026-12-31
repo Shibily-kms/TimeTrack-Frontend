@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import './punching.scss'
 import { ttSv2Axios } from '../../../config/axios'
 import { toast } from '../../../redux/features/user/systemSlice'
@@ -7,6 +7,7 @@ import { setWorkData } from '../../../redux/features/user/workdataSlice'
 import { MdLogin, MdLogout } from 'react-icons/md'
 import { YYYYMMDDFormat } from '../../../assets/javascript/date-helper'
 import SwipeSlider from '../semi-work-details/SwipeSlider'
+import { isNewYearPunchDay, msUntilNextLocalMidnight } from '../anniversary/anniversaryUtils'
 
 function Punching({ punch }) {
     const dispatch = useDispatch()
@@ -14,6 +15,27 @@ function Punching({ punch }) {
     const { internet } = useSelector((state) => state.systemInfo)
     const { workDetails } = useSelector((state) => state.workData)
     const [loading, setLoading] = useState('')
+    const [isNewYearMode, setIsNewYearMode] = useState(() => isNewYearPunchDay())
+
+    // Automatically toggle at local midnight (Dec 31 -> Jan 1, Jan 1 -> Jan 2)
+    useEffect(() => {
+        let timerId = null
+
+        const scheduleCheck = () => {
+            const wait = msUntilNextLocalMidnight()
+            timerId = window.setTimeout(() => {
+                setIsNewYearMode(isNewYearPunchDay())
+                scheduleCheck()
+            }, wait)
+        }
+
+        scheduleCheck()
+        return () => {
+            if (timerId !== null) {
+                window.clearTimeout(timerId)
+            }
+        }
+    }, [])
 
     // Handle PunchIn
     const handlePunchIn = () => {
@@ -102,8 +124,8 @@ function Punching({ punch }) {
                 {punch?.in && (
                     <SwipeSlider
                         onSwipe={handlePunchIn}
-                        text="Slide to Punch In"
-                        variant="in"
+                        text={isNewYearMode ? "Slide to New Year 2027" : "Slide to Punch In"}
+                        variant={isNewYearMode ? "new-year" : "in"}
                         isLoading={loading === 'punchIn'}
                         icon={<MdLogin />}
                     />
