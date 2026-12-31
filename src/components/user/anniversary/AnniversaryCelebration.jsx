@@ -6,23 +6,23 @@ import {
   ANNIVERSARY_DISMISS_KEY,
   getAnniversaryInfo,
   msUntilNextLocalMidnight,
+  readAnniversaryDismissed,
 } from './anniversaryUtils';
 
-function readDismissedState() {
-  if (typeof window === 'undefined') return false;
-  try {
-    return window.sessionStorage.getItem(ANNIVERSARY_DISMISS_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function AnniversaryCelebration() {
+function AnniversaryCelebration({ onActiveChange }) {
   const [info, setInfo] = useState(() => getAnniversaryInfo());
   const [dismissed, setDismissed] = useState(() => {
     const initial = getAnniversaryInfo();
-    return initial.isPreview ? false : readDismissedState();
+    return initial.isPreview ? false : readAnniversaryDismissed();
   });
+
+  const isVisible = info.isActive && !dismissed;
+
+  useEffect(() => {
+    if (typeof onActiveChange === 'function') {
+      onActiveChange(isVisible);
+    }
+  }, [isVisible, onActiveChange]);
 
   // Re-evaluate automatically across midnight boundaries (Dec 31 -> Jan 1, Jan 3 -> Jan 4)
   useEffect(() => {
@@ -55,7 +55,7 @@ function AnniversaryCelebration() {
     }
   }, [info.isPreview]);
 
-  if (!info.isActive || dismissed) {
+  if (!isVisible) {
     return null;
   }
 

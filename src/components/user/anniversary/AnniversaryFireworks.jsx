@@ -197,7 +197,7 @@ function AnniversaryFireworks() {
       ctx.clearRect(0, 0, width, height);
 
       const dark = isDarkThemeActive();
-      const baseOpacity = dark ? 0.68 : 0.48;
+      const baseOpacity = dark ? 0.85 : 0.72;
 
       nextLaunchIn -= dt;
       if (nextLaunchIn <= 0) {

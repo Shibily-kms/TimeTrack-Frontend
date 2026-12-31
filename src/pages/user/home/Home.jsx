@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import './home.scss'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -21,6 +21,7 @@ import SLController from '../../../assets/images/app-icons/SL Controller.jpg'
 import Warehouse from '../../../assets/images/app-icons/Warehouse.jpg'
 import Alliance from '../../../components/common/icon/Alliance';
 import AnniversaryCelebration from '../../../components/user/anniversary/AnniversaryCelebration';
+import { isAnniversaryVisible } from '../../../components/user/anniversary/anniversaryUtils';
 import { TbAlertTriangle, TbChevronRight } from 'react-icons/tb';
 
 
@@ -28,6 +29,7 @@ function Home({ setPageHead }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const { user } = useSelector((state) => state.userAuth)
   const navigate = useNavigate()
+  const [isAnniversaryActive, setIsAnniversaryActive] = useState(() => isAnniversaryVisible())
 
   useEffect(() => {
     if (!searchParams.get('page')) {
@@ -42,8 +44,8 @@ function Home({ setPageHead }) {
 
 
   return (
-    <div className='home-page'>
-      <AnniversaryCelebration />
+    <div className={`home-page${isAnniversaryActive ? ' anniversary-active' : ''}`}>
+      <AnniversaryCelebration onActiveChange={setIsAnniversaryActive} />
       <div className="profile-section">
         <ProfileCard />
       </div>
