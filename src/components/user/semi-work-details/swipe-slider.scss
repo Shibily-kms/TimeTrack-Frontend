@@ -28,6 +28,28 @@
         }
     }
 
+    &.new-year {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(180, 83, 9, 0.22) 100%);
+        border-color: rgba(251, 191, 36, 0.42);
+
+        .swipe-track-text {
+            color: #fde68a;
+
+            .shimmer-arrows {
+                color: #fcd34d;
+            }
+        }
+
+        .swipe-track-fill {
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0.38) 0%, rgba(217, 119, 6, 0.58) 100%);
+        }
+
+        .swipe-thumb {
+            border-color: rgba(254, 243, 199, 0.45);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.48);
+        }
+    }
+
     &.out {
         background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(220, 38, 38, 0.18) 100%);
         border-color: rgba(239, 68, 68, 0.35);
@@ -178,6 +200,29 @@
         }
     }
 
+    &.new-year {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 1.5px solid #fcd34d;
+
+        .swipe-track-text {
+            color: #92400e;
+
+            .shimmer-arrows {
+                color: #d97706;
+            }
+        }
+
+        .swipe-track-fill {
+            background: linear-gradient(90deg, rgba(251, 191, 36, 0.35) 0%, rgba(217, 119, 6, 0.55) 100%);
+        }
+
+        .swipe-thumb {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42);
+        }
+    }
+
     &.out {
         background-color: #fef2f2;
         border: 1.5px solid #fecaca;
@@ -217,6 +262,14 @@
     html:not(.light) .swipe-slider-component,
     html.os-default .swipe-slider-component {
         @include slider-dark-theme;
+    }
+}
+
+@media (max-width: 380px) {
+    .swipe-slider-component.new-year .swipe-track-text {
+        font-size: 12.5px;
+        padding-left: 48px;
+        padding-right: 12px;
     }
 }
 
